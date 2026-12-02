@@ -1,0 +1,8 @@
+{
+  "frames": 6,
+  "w": 360,
+  "h": 480,
+  "fps": 8,
+  "loop": true,
+  "source": "sleep-loop.webm"
+}

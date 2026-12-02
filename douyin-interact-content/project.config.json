@@ -1,0 +1,16 @@
+{
+  "appid": "testappId",
+  "projectname": "桌面小鲸",
+  "compileType": "game",
+  "setting": {
+    "urlCheck": false,
+    "es6": false,
+    "minified": false,
+    "postcss": false
+  },
+  "xBusinessConfig": {
+    "customDetailEntryButton": {
+      "enabled": true
+    }
+  }
+}

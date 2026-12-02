@@ -1,0 +1,1473 @@
+(function (tt, dy) {
+if (!dy) throw new Error('[dy] 请通过互动内容入口加载此模块');
+return function () {
+var __douyinInteractBridgeEnv = require("../dy-web-env.js").env;
+(function (__douyinInteractBridgeWin, __douyinInteractBridgeLoadDetail) {
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+// chunk-TUUMTUGF.js
+var chunk_TUUMTUGF_exports = {};
+__export(chunk_TUUMTUGF_exports, {
+  MAX_SCALE: () => MAX_SCALE,
+  MIN_SCALE: () => MIN_SCALE,
+  createPet: () => createPet,
+  createWhaleStore: () => createWhaleStore,
+  drawCapsule: () => drawCapsule,
+  drawPanelCell: () => drawPanelCell,
+  drawPanelTray: () => drawPanelTray,
+  drawPrimaryButton: () => drawPrimaryButton,
+  drawScaleLabel: () => drawScaleLabel,
+  drawSwitchCapsule: () => drawSwitchCapsule,
+  inside: () => inside
+});
+module.exports = __toCommonJS(chunk_TUUMTUGF_exports);
+function createCloudProgress(snapshot, restore) {
+  const interval = 3e3;
+  let loaded = false;
+  let loading = false;
+  let saving = false;
+  let dirty = false;
+  let nextRead = 0;
+  let nextWrite = 0;
+  let timer = null;
+  let retryDelay = interval;
+  let savedText = null;
+  function schedule() {
+    if (!loaded || !dirty || saving || timer !== null) return;
+    timer = (0, __douyinInteractBridgeWin.setTimeout)(save, Math.max(0, nextWrite - __douyinInteractBridgeWin.performance.now()));
+  }
+  async function save() {
+    timer = null;
+    saving = true;
+    try {
+      const text = JSON.stringify(snapshot());
+      if (text !== savedText) {
+        const result = await __douyinInteractBridgeWin.dy.saveArchive(text);
+        if (!result.ok) throw new Error(result.message);
+        savedText = text;
+        nextWrite = __douyinInteractBridgeWin.performance.now() + interval;
+      }
+      dirty = JSON.stringify(snapshot()) !== savedText;
+      retryDelay = interval;
+    } catch (error) {
+      __douyinInteractBridgeWin.console.warn("[\u4E91\u5B58\u6863] \u4FDD\u5B58\u5931\u8D25\uFF0C\u5C06\u91CD\u8BD5", error);
+      nextWrite = __douyinInteractBridgeWin.performance.now() + retryDelay;
+      retryDelay = Math.min(6e4, retryDelay * 2);
+    } finally {
+      saving = false;
+      schedule();
+    }
+  }
+  async function start() {
+    if (loaded || loading || __douyinInteractBridgeWin.performance.now() < nextRead) return;
+    loading = true;
+    try {
+      const result = await __douyinInteractBridgeWin.dy.loadArchive();
+      if (!result.ok) throw new Error(result.message);
+      if (result.exist) {
+        restore(JSON.parse(result.archive));
+        savedText = result.archive;
+      }
+      loaded = true;
+      schedule();
+    } catch (error) {
+      __douyinInteractBridgeWin.console.warn("[\u4E91\u5B58\u6863] \u6682\u65F6\u65E0\u6CD5\u6062\u590D\u8FDB\u5EA6", error);
+    } finally {
+      nextRead = __douyinInteractBridgeWin.performance.now() + interval;
+      loading = false;
+    }
+  }
+  function changed() {
+    dirty = true;
+    if (loaded) schedule();
+    else void start();
+  }
+  return { start, changed };
+}
+var PETS = [
+  {
+    id: "xiaojing",
+    name: "\u5C0F\u9CB8",
+    pools: {
+      idle: ["idle"],
+      walk: ["walk"],
+      drag: ["drag"],
+      clicks: ["click-a", "click-b", "click-c", "click-d", "click-e"],
+      pats: ["pat-a", "pat-b"],
+      smalls: ["small-a", "small-b", "small-c", "small-d", "small-e", "small-f", "small-g", "small-h"],
+      turns: ["turn"],
+      sleeps: ["sleep"],
+      eats: ["eat-a", "eat-b"]
+    },
+    anims: {
+      "idle": { frames: 10, w: 423, h: 480, fps: 10, loop: true },
+      "walk": { frames: 8, w: 423, h: 480, fps: 12, loop: true },
+      "drag": { frames: 6, w: 423, h: 480, fps: 10, loop: true },
+      "click-a": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "click-b": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "click-c": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "click-d": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "click-e": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "pat-a": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "pat-b": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "small-a": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "small-b": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "small-c": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "small-d": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "small-e": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "small-f": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "small-g": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "small-h": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "turn": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "sleep": { frames: 6, w: 423, h: 480, fps: 8, loop: true },
+      "eat-a": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
+      "eat-b": { frames: 8, w: 423, h: 480, fps: 10, loop: false }
+    }
+  },
+  {
+    id: "rem",
+    name: "\u82B1\u5AC1\u857E\u59C6",
+    pools: {
+      idle: ["idle"],
+      walk: ["walk"],
+      drag: ["drag"],
+      clicks: ["click-a", "click-b", "click-c", "click-d", "click-e"],
+      pats: ["pat-a", "pat-b"],
+      smalls: ["small-a", "small-b", "small-c", "small-d", "small-e", "small-f", "small-g", "small-h"],
+      turns: ["turn"],
+      sleeps: ["sleep"],
+      eats: ["eat-a", "eat-b"]
+    },
+    anims: {
+      "idle": { frames: 10, w: 360, h: 480, fps: 10, loop: true },
+      "walk": { frames: 8, w: 360, h: 480, fps: 12, loop: true },
+      "drag": { frames: 6, w: 360, h: 480, fps: 10, loop: true },
+      "click-a": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "click-b": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "click-c": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "click-d": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "click-e": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "pat-a": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "pat-b": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "small-a": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "small-b": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "small-c": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "small-d": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "small-e": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "small-f": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "small-g": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "small-h": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "turn": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "sleep": { frames: 6, w: 360, h: 480, fps: 8, loop: true },
+      "eat-a": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
+      "eat-b": { frames: 8, w: 360, h: 480, fps: 10, loop: false }
+    }
+  }
+];
+var PET_IDS = PETS.map((pet) => pet.id);
+function petDef(id) {
+  for (let i = 0; i < PETS.length; i++) {
+    if (PETS[i].id === id) return PETS[i];
+  }
+  return PETS[0];
+}
+var ASPECT = 760 / 976;
+var PRESET_NAMES = ["\u5C0F\u9CB8", "\u9CB8\u5B9D", "\u6CE1\u6CE1", "\u56E2\u5B50"];
+var MIN_SCALE = 60;
+var MAX_SCALE = 220;
+// 角色动作统一降至 0.6 倍速，互动和提示仍按真实时间计时。
+var MOTION_SPEED = 0.6;
+var GRAV = 4800;
+var WALK_BASE = 170;
+var HISS_TIME = 0.64;
+var LAND_TIME = 0.28;
+var JUMP_TIME = 0.42;
+var JUMP_LIFT = 0.2;
+var HAPPY_TIME = 0.46;
+var SHIVER_TIME = 0.45;
+var BUBBLE_IN = 0.22;
+var BUBBLE_OUT = 0.16;
+var TAP_RESET = 4;
+var DOUBLE_TAP = 0.3;
+var INK = "#2E4763";
+var INK_SOFT = "#6E87A3";
+var PAPER = "#FBFDFF";
+var ACCENT = "#5B87C6";
+var BORDER = "#D6E4F2";
+var COLORS = { ink: INK, inkSoft: INK_SOFT, paper: PAPER, accent: ACCENT, border: BORDER, mark: "#EE6B6B" };
+var LINES = {
+  tap: ["\u54C8\u2014\u2014\uFF01", "\u522B\u78B0\uFF01", "\u54FC\uFF01"],
+  tap2: ["\u522B\u3001\u522B\u6233\u4E86\u2026", "\u70E6\u6B7B\u4E86\uFF01", "\u518D\u70B9\u54AC\u4F60\u54E6"],
+  angry: ["\u4F60\u3001\u4F60\u6709\u5B8C\u6CA1\u5B8C\uFF01", "\u771F\u8BA8\u538C\u2026", "\u2026\u2026\u54FC\uFF0C\u968F\u4FBF\u4F60"],
+  drag: ["\u653E\u6211\u4E0B\u6765\uFF01", "\u5582\u2014\u2014\uFF01", "\u4F60\u5E72\u4EC0\u4E48\uFF01"],
+  drop: ["\u54FC\u3002", "\u7B97\u4F60\u8BC6\u76F8\u3002", "\u2026\u2026"],
+  jump: ["\u522B\u95F9\uFF01", "\uFF01"],
+  idle: ["\u2026\u2026\u770B\u4EC0\u4E48\u770B\u3002", "\u6709\u70B9\u65E0\u804A\u3002", "\u5582\uFF0C\u966A\u6211\u73A9\u3002", "\u522B\u4E00\u76F4\u76EF\u7740\u6211\u3002", "\u6C34\u51C9\u4E86\u2026"],
+  away: ["\u54FC\u3002", "\u2026\u2026", "\u522B\u770B\u6211\u3002"],
+  pat: ["\uFF01\uFF1F", "\u2026\u2026\u54FC\uFF0C\u8FD8\u884C\u3002"]
+};
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+function rand(min, max) {
+  return min + Math.random() * (max - min);
+}
+function pick(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+function roundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+function keyframe(p, frames) {
+  if (p <= frames[0][0]) return frames[0][1];
+  for (let i = 1; i < frames.length; i++) {
+    const to = frames[i];
+    if (p <= to[0]) {
+      const from = frames[i - 1];
+      const span = to[0] - from[0];
+      const k = span <= 0 ? 0 : (p - from[0]) / span;
+      return from[1].map(function(v, j) {
+        return v + (to[1][j] - v) * k;
+      });
+    }
+  }
+  return frames[frames.length - 1][1];
+}
+function easeOutBack(p) {
+  const c = 1.70158;
+  const k = p - 1;
+  return 1 + (c + 1) * k * k * k + c * k * k;
+}
+function createWhaleStore(onRestore) {
+  const state = { name: PRESET_NAMES[0], scale: 100, bg: "scene", muted: false, character: PETS[0].id };
+  const cloud = createCloudProgress(
+    function() {
+      return {
+        v: 2,
+        name: state.name,
+        scale: state.scale,
+        bg: state.bg,
+        muted: state.muted,
+        character: state.character
+      };
+    },
+    function(record) {
+      if (!record || typeof record !== "object") throw new Error("\u5B58\u6863\u683C\u5F0F\u4E0D\u5BF9");
+      const name = PRESET_NAMES.indexOf(record.name) >= 0 ? record.name : state.name;
+      const scale = Number.isFinite(record.scale) ? clamp(Math.round(record.scale), MIN_SCALE, MAX_SCALE) : state.scale;
+      const bg = record.bg === "plain" ? "plain" : "scene";
+      const muted = record.muted === true;
+      const character = petDef(record.character).id;
+      if (name === state.name && scale === state.scale && bg === state.bg && muted === state.muted && character === state.character) {
+        return;
+      }
+      state.name = name;
+      state.scale = scale;
+      state.bg = bg;
+      state.muted = muted;
+      state.character = character;
+      if (onRestore) onRestore();
+    }
+  );
+  return {
+    state,
+    start: cloud.start,
+    get pet() {
+      return petDef(state.character);
+    },
+    cycleName() {
+      const i = PRESET_NAMES.indexOf(state.name);
+      state.name = PRESET_NAMES[(i + 1) % PRESET_NAMES.length];
+      cloud.changed();
+      return state.name;
+    },
+    // 换人：切到下一个人物，存档一起改，Feed / 详情都跟着换
+    cycleCharacter() {
+      let i = PETS.findIndex(function(p) {
+        return p.id === state.character;
+      });
+      if (i < 0) i = 0;
+      const next = PETS[(i + 1) % PETS.length];
+      state.character = next.id;
+      cloud.changed();
+      return next;
+    },
+    setScale(value) {
+      const next = clamp(Math.round(value), MIN_SCALE, MAX_SCALE);
+      if (next !== state.scale) {
+        state.scale = next;
+        cloud.changed();
+      }
+      return state.scale;
+    },
+    toggleBg() {
+      state.bg = state.bg === "scene" ? "plain" : "scene";
+      cloud.changed();
+      return state.bg;
+    },
+    toggleMuted() {
+      state.muted = !state.muted;
+      cloud.changed();
+      return state.muted;
+    }
+  };
+}
+function createPet(store, options) {
+  const onAsset = options && options.onAsset;
+  const vibrate = options && options.vibrate;
+  const P = {
+    x: 0,
+    y: 0,
+    vy: 0,
+    state: "idle",
+    stable: "idle",
+    walkTo: null,
+    dragging: false,
+    mode: "",
+    t: 0,
+    // 全局时间（秒），待机呼吸和气泡升空都用它
+    stateT: 0,
+    // 当前动作的时间，按动作倍率推进（秒）
+    quietT: 0,
+    // 距上次互动多久
+    idleT: rand(4.5, 8),
+    taps: 0,
+    tapResetT: 0,
+    lastTapAt: -1,
+    marks: [],
+    bubble: null,
+    nextSay: null,
+    hintT: 0,
+    greetT: 0.7,
+    greeted: false,
+    hasStage: false,
+    animName: "idle",
+    // 当前播放的精灵图动作槽
+    animT: 0,
+    // 按动作倍率推进的动画时间（秒）
+    action: null
+    // 正在播的一次性动作（点按回应/摸头/小动作），播完清空
+  };
+  const ACTION_POOL = { hiss: "clicks", happy: "pats", special: "specials" };
+  const stage = { left: 0, top: 0, right: 720, bottom: 1560, w: 720, h: 1560 };
+  const sheets = {};
+  let loadedChar = "";
+  let backdrop = null;
+  let shadowGrad = null;
+  let lastSound = 0;
+  let ac = null;
+  function pet() {
+    return petDef(store.state.character);
+  }
+  function animOf(slot) {
+    const def = pet();
+    return slot && def.anims[slot] || null;
+  }
+  function sheetOf(slot) {
+    const bucket = sheets[pet().id];
+    return slot && bucket && bucket[slot] || null;
+  }
+  function loadSlot(charId, slot) {
+    const def = petDef(charId);
+    if (!def.anims[slot]) return;
+    const bucket = sheets[charId] || (sheets[charId] = {});
+    if (slot in bucket) return;
+    bucket[slot] = null;
+    const image = new __douyinInteractBridgeWin.Image();
+    image.onload = function() {
+      bucket[slot] = image;
+      if (onAsset) onAsset();
+    };
+    image.onerror = function() {
+      __douyinInteractBridgeWin.console.warn("[pet] \u52A8\u4F5C\u5E27\u8BFB\u53D6\u5931\u8D25", charId + "/" + slot);
+    };
+    image.src = "assets/anim/" + charId + "/" + slot + ".png";
+  }
+  function loadCharacter(charId) {
+    const pools = petDef(charId).pools;
+    [].concat(pools.idle, pools.walk, pools.drag, pools.clicks, pools.pats).forEach(function(slot) {
+      loadSlot(charId, slot);
+    });
+    const rest = [].concat(pools.smalls, pools.turns, pools.eats, pools.sleeps);
+    let i = 0;
+    function next() {
+      if (i >= rest.length) return;
+      loadSlot(charId, rest[i]);
+      i += 1;
+      (0, __douyinInteractBridgeWin.setTimeout)(next, 140);
+    }
+    (0, __douyinInteractBridgeWin.setTimeout)(next, 400);
+  }
+  function charAspect() {
+    const idle = animOf(pet().pools.idle[0]);
+    if (idle && idle.h) return idle.w / idle.h;
+    return ASPECT;
+  }
+  function size() {
+    const aspect = charAspect();
+    const baseH = Math.min(stage.h * 0.62, stage.w * 0.9 / aspect, 780);
+    const h = Math.min(baseH * store.state.scale / 100, stage.w * 0.94 / aspect, stage.h * 0.86);
+    return { h, w: h * aspect };
+  }
+  function groundY() {
+    return stage.bottom - 14 - size().h / 2;
+  }
+  function clampX(x) {
+    const s = size();
+    const half = s.w / 2;
+    return clamp(x, stage.left + half, Math.max(stage.left + half, stage.right - half));
+  }
+  function applyScale() {
+    const s = size();
+    P.x = clampX(P.x || stage.left + stage.w / 2);
+    P.y = clamp(P.y || groundY(), stage.top + s.h * 0.5, groundY());
+    if (!P.dragging) P.y = groundY();
+  }
+  function setStage(rect, mode) {
+    if (!rect) return;
+    stage.left = rect.left;
+    stage.top = rect.top;
+    stage.right = rect.right;
+    stage.bottom = rect.bottom;
+    stage.w = Math.max(1, stage.right - stage.left);
+    stage.h = Math.max(1, stage.bottom - stage.top);
+    const modeChanged = mode && mode !== P.mode;
+    P.mode = mode || P.mode;
+    P.hasStage = true;
+    P.dragging = false;
+    applyScale();
+    if (modeChanged) P.hintT = P.mode === "feed" ? 7 : 8;
+  }
+  function specials() {
+    const pools = pet().pools;
+    return [].concat(pools.smalls, pools.turns, pools.eats);
+  }
+  function animForState(state) {
+    const pools = pet().pools;
+    if (state === "walk") return pools.walk[0] || pools.idle[0];
+    if (state === "drag") return pools.drag[0] || pools.idle[0];
+    if (state === "sleep") return pools.sleeps[0] || pools.idle[0];
+    return pools.idle[0];
+  }
+  function playAnim(slot) {
+    // 一次性动作再次触发时从头播放，循环动作保留进度。
+    if (!slot || (slot === P.animName && !P.action)) return;
+    P.animName = slot;
+    P.animT = 0;
+  }
+  function setState(next) {
+    if (next !== "hiss") P.stable = next;
+    P.state = next;
+    P.stateT = 0;
+    const poolKey = ACTION_POOL[next];
+    let slot;
+    if (poolKey === "specials") slot = pick(specials());
+    else if (poolKey) slot = pick(pet().pools[poolKey]);
+    if (!slot) slot = animForState(next);
+    P.action = poolKey && slot ? slot : null;
+    playAnim(slot);
+  }
+  function quiet() {
+    P.quietT = 0;
+  }
+  function say(text, ttl) {
+    P.bubble = { text, t: 0, ttl, gone: 0, lines: null, fontKey: "" };
+    quiet();
+  }
+  function spawnMarks() {
+    for (let i = 0; i < 2; i++) {
+      P.marks.push({
+        // 原版：左右各一颗，距中心 22%~28%，离头顶 12%~18%
+        x: (i === 0 ? -1 : 1) * rand(0.22, 0.28),
+        y: rand(0.12, 0.18),
+        size: rand(33, 44),
+        delay: i * 0.05,
+        t: 0
+      });
+    }
+    if (P.marks.length > 8) P.marks.splice(0, P.marks.length - 8);
+  }
+  function audioCtx() {
+    if (ac) return ac;
+    const AC = __douyinInteractBridgeWin.window.AudioContext || __douyinInteractBridgeWin.window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ac = new AC();
+    } catch (error) {
+      return null;
+    }
+    return ac;
+  }
+  let hissBuffer = null;
+  let hissBufferRate = 0;
+  function rbjBandpass(cutoff, q, sr) {
+    const w0 = 2 * Math.PI * cutoff / sr;
+    const alpha = Math.sin(w0) / (2 * q);
+    const cos = Math.cos(w0);
+    const a0 = 1 + alpha;
+    return {
+      b0: alpha / a0,
+      b1: 0,
+      b2: -alpha / a0,
+      a1: -2 * cos / a0,
+      a2: (1 - alpha) / a0
+    };
+  }
+  function rbjHighpass(cutoff, q, sr) {
+    const w0 = 2 * Math.PI * cutoff / sr;
+    const alpha = Math.sin(w0) / (2 * q);
+    const cos = Math.cos(w0);
+    const a0 = 1 + alpha;
+    return {
+      b0: (1 + cos) / 2 / a0,
+      b1: -(1 + cos) / a0,
+      b2: (1 + cos) / 2 / a0,
+      a1: -2 * cos / a0,
+      a2: (1 - alpha) / a0
+    };
+  }
+  function buildHiss(audio) {
+    const sr = audio.sampleRate;
+    if (hissBuffer && hissBufferRate === sr) return hissBuffer;
+    const dur = 0.52;
+    const count = Math.floor(sr * dur);
+    const buf = audio.createBuffer(1, count, sr);
+    const data = buf.getChannelData(0);
+    let low = 0;
+    for (let i = 0; i < count; i++) {
+      const white = Math.random() * 2 - 1;
+      low = low * 0.75 + white * 0.25;
+      data[i] = white * 0.55 + low * 1.5;
+    }
+    const bpQ = 0.55;
+    let bp = rbjBandpass(4200, bpQ, sr);
+    let bx1 = 0;
+    let bx2 = 0;
+    let by1 = 0;
+    let by2 = 0;
+    const hp = rbjHighpass(850, Math.SQRT1_2, sr);
+    let hx1 = 0;
+    let hx2 = 0;
+    let hy1 = 0;
+    let hy2 = 0;
+    const BLOCK = 64;
+    for (let i = 0; i < count; i++) {
+      if (i % BLOCK === 0) {
+        const ratio = i / count;
+        bp = rbjBandpass(4200 * Math.pow(2100 / 4200, ratio), bpQ, sr);
+      }
+      const x = data[i];
+      const y = bp.b0 * x + bp.b1 * bx1 + bp.b2 * bx2 - bp.a1 * by1 - bp.a2 * by2;
+      bx2 = bx1;
+      bx1 = x;
+      by2 = by1;
+      by1 = y;
+      const z = hp.b0 * y + hp.b1 * hx1 + hp.b2 * hx2 - hp.a1 * hy1 - hp.a2 * hy2;
+      hx2 = hx1;
+      hx1 = y;
+      hy2 = hy1;
+      hy1 = z;
+      data[i] = z;
+    }
+    let peak = 0;
+    for (let i = 0; i < count; i++) peak = Math.max(peak, Math.abs(data[i]));
+    if (peak > 0) {
+      const k = 0.9 / peak;
+      for (let i = 0; i < count; i++) data[i] *= k;
+    }
+    hissBuffer = buf;
+    hissBufferRate = sr;
+    return buf;
+  }
+  function playHiss() {
+    const audio = audioCtx();
+    if (!audio) return;
+    if (audio.state === "suspended") audio.resume().catch(function() {
+    });
+    const t = audio.currentTime + 0.01;
+    const dur = 0.52;
+    const src = audio.createBufferSource();
+    src.buffer = buildHiss(audio);
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(1e-4, t);
+    gain.gain.exponentialRampToValueAtTime(0.42, t + 0.02);
+    gain.gain.setValueAtTime(0.42, t + 0.16);
+    gain.gain.exponentialRampToValueAtTime(0.22, t + 0.3);
+    gain.gain.exponentialRampToValueAtTime(1e-4, t + dur);
+    src.connect(gain);
+    gain.connect(audio.destination);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  }
+  function hiss(withSound) {
+    if (P.state === "hiss") {
+      P.stateT = 0;
+      playAnim(P.animName);
+    } else {
+      setState("hiss");
+    }
+    spawnMarks();
+    const now = P.t;
+    if (withSound !== false && !store.state.muted && now - lastSound > 0.32) {
+      lastSound = now;
+      playHiss();
+    }
+    if (vibrate && withSound !== false) vibrate();
+    quiet();
+  }
+  function jump() {
+    if (P.dragging) return;
+    setState("jump");
+    quiet();
+  }
+  function walkTo(x) {
+    if (P.dragging) return;
+    const target = clampX(x);
+    if (Math.abs(target - P.x) < 12) return;
+    P.walkTo = target;
+    setState("walk");
+    quiet();
+  }
+  function stopWalk() {
+    P.walkTo = null;
+    if (P.state === "walk") setState("idle");
+  }
+  function shiver() {
+    if (P.dragging) return;
+    setState("special");
+  }
+  function center() {
+    P.walkTo = null;
+    P.x = stage.left + stage.w / 2;
+    P.y = groundY();
+    P.vy = 0;
+    setState("idle");
+    quiet();
+  }
+  function tap() {
+    const now = P.t;
+    if (P.lastTapAt >= 0 && now - P.lastTapAt < DOUBLE_TAP) {
+      P.lastTapAt = -1;
+      jump();
+      say(pick(LINES.jump), 0.9);
+      return;
+    }
+    P.lastTapAt = now;
+    P.taps += 1;
+    P.tapResetT = TAP_RESET;
+    hiss(true);
+    const lines = P.taps >= 6 ? LINES.angry : P.taps >= 3 ? LINES.tap2 : LINES.tap;
+    say(P.taps === 1 ? "\u54C8\u2014\u2014\uFF01" : pick(lines), 1.4);
+  }
+  function headpat() {
+    if (P.dragging) return;
+    setState("happy");
+    say(LINES.pat[0], 0.9);
+    P.nextSay = { t: 0.9, text: LINES.pat[1], ttl: 1.6 };
+    quiet();
+  }
+  function beginDrag() {
+    P.dragging = true;
+    P.walkTo = null;
+    hiss(false);
+    setState("drag");
+    say(pick(LINES.drag), 1.5);
+  }
+  function moveDrag(point) {
+    if (!P.dragging) return;
+    const s = size();
+    P.x = clamp(point.x, stage.left + s.w / 2, Math.max(stage.left + s.w / 2, stage.right - s.w / 2));
+    P.y = clamp(point.y, stage.top + s.h * 0.5, stage.bottom - s.h * 0.06);
+    P.vy = 0;
+  }
+  function endDrag() {
+    if (!P.dragging) return;
+    P.dragging = false;
+    P.vy = Math.max(P.vy, 40);
+    setState("fall");
+  }
+  function hit(point) {
+    if (!P.hasStage) return false;
+    const s = size();
+    return Math.abs(point.x - P.x) <= s.w / 2 && Math.abs(point.y - P.y) <= s.h / 2;
+  }
+  function landing() {
+    if (P.vy > 380) {
+      P.vy *= -0.3;
+      return;
+    }
+    const wasAir = P.state === "jump" || P.state === "fall";
+    P.vy = 0;
+    P.y = groundY();
+    if (wasAir) setState("land");
+  }
+  function idleTick() {
+    if (P.quietT < 4 || P.dragging || P.state !== "idle") return;
+    if (P.quietT > 50 && Math.random() < 0.5) {
+      setState("sleep");
+      say("\u2026\u2026", 2.4);
+      return;
+    }
+    const r = Math.random();
+    if (r < 0.34) walkTo(rand(stage.left + stage.w * 0.18, stage.left + stage.w * 0.82));
+    else if (r < 0.46) {
+      setState("special");
+      say(pick(LINES.away), 1.4);
+    } else if (r < 0.66) setState("special");
+    else if (r < 0.76) jump();
+    else if (r < 0.9) say(pick(LINES.idle), 3);
+  }
+  function greet() {
+    const h = (/* @__PURE__ */ new Date()).getHours();
+    const text = h < 5 ? "\u2026\u2026\u8FD9\u4E48\u665A\u8FD8\u4E0D\u7761\u3002" : h < 11 ? "\u65E9\u4E0A\u597D\u3002" : h < 14 ? "\u5348\u996D\u5403\u4E86\u5417\u3002" : h < 18 ? "\u4E0B\u5348\u597D\u3002" : h < 23 ? "\u665A\u4E0A\u597D\u3002" : "\u8BE5\u7761\u4E86\u3002";
+    say(text, 3.4);
+  }
+  function update(dt) {
+    const motionDt = dt * MOTION_SPEED;
+    P.t += dt;
+    P.stateT += motionDt;
+    P.quietT += dt;
+    if (loadedChar !== store.state.character) {
+      loadedChar = store.state.character;
+      loadCharacter(loadedChar);
+      P.dragging = false;
+      P.walkTo = null;
+      P.animName = "";
+      P.y = groundY();
+      applyScale();
+      setState("idle");
+    }
+    const anim = animOf(P.animName);
+    const animReady = !!(anim && sheetOf(P.animName));
+    if (anim) P.animT += motionDt;
+    if (animReady) {
+      if (!anim.loop && P.animT >= anim.frames / anim.fps) {
+        if (P.state === "jump") setState("land");
+        else if (P.state !== "idle") setState("idle");
+      }
+    } else if (P.state === "hiss" && P.stateT >= HISS_TIME) {
+      setState(P.stable === "hiss" || P.stable === "sleep" ? "idle" : P.stable);
+    } else if (P.state === "happy" && P.stateT >= HAPPY_TIME) {
+      setState("idle");
+    } else if (P.state === "special" && P.stateT >= HAPPY_TIME) {
+      setState("idle");
+    }
+    if (P.state === "land" && P.stateT >= LAND_TIME) setState("idle");
+    // 睡眠持续时间保持 26 个真实秒。
+    if (P.state === "sleep" && P.stateT > 26 * MOTION_SPEED) setState("idle");
+    const gy = groundY();
+    if (!P.dragging) {
+      if (P.state === "fall") {
+        P.vy += GRAV * motionDt;
+        P.y = Math.min(gy, P.y + P.vy * motionDt);
+        if (P.y >= gy) {
+          P.y = gy;
+          P.vy = 0;
+          setState("land");
+        }
+      } else if (P.state === "jump") {
+        const t = Math.min(1, P.stateT / JUMP_TIME);
+        P.y = gy - size().h * JUMP_LIFT * Math.sin(Math.PI * t);
+        if (t >= 1) setState("land");
+      } else {
+        P.y = gy;
+      }
+      if (P.walkTo != null) {
+        const dx = P.walkTo - P.x;
+        if (Math.abs(dx) <= 2) {
+          P.x = P.walkTo;
+          stopWalk();
+        } else {
+          P.x += Math.sign(dx) * Math.min(Math.abs(dx), WALK_BASE * (size().h / 700) * motionDt);
+        }
+      }
+    }
+    if (P.bubble) {
+      P.bubble.t += dt;
+      if (P.bubble.t >= P.bubble.ttl) {
+        P.bubble.gone += dt;
+        if (P.bubble.gone >= BUBBLE_OUT) P.bubble = null;
+      }
+    }
+    if (P.nextSay) {
+      P.nextSay.t -= dt;
+      if (P.nextSay.t <= 0) {
+        say(P.nextSay.text, P.nextSay.ttl);
+        P.nextSay = null;
+      }
+    }
+    for (let i = P.marks.length - 1; i >= 0; i--) {
+      P.marks[i].t += dt;
+      if (P.marks[i].t >= 0.7 + P.marks[i].delay) P.marks.splice(i, 1);
+    }
+    if (P.tapResetT > 0) {
+      P.tapResetT -= dt;
+      if (P.tapResetT <= 0) P.taps = 0;
+    }
+    if (P.hintT > 0) P.hintT = Math.max(0, P.hintT - dt);
+    if (!P.greeted) {
+      P.greetT -= dt;
+      if (P.greetT <= 0) {
+        P.greeted = true;
+        greet();
+      }
+    }
+    P.idleT -= dt;
+    if (P.idleT <= 0) {
+      P.idleT = rand(4.5, 8);
+      idleTick();
+    }
+    return true;
+  }
+  function backdropLayers(cw, ch) {
+    if (backdrop && backdrop.cw === cw && backdrop.ch === ch) return backdrop;
+    const glow = ctxSafe.createRadialGradient(cw * 0.5, ch * 0.09, 0, cw * 0.5, ch * 0.09, Math.max(cw, ch) * 0.62);
+    glow.addColorStop(0, "rgba(255,255,255,0.95)");
+    glow.addColorStop(0.62, "rgba(255,255,255,0)");
+    const deep = ctxSafe.createRadialGradient(cw * 0.45, ch * 0.92, 0, cw * 0.45, ch * 0.92, Math.max(cw, ch) * 0.36);
+    deep.addColorStop(0, "rgba(150,190,228,0.42)");
+    deep.addColorStop(0.62, "rgba(150,190,228,0)");
+    const floor = ctxSafe.createLinearGradient(0, ch * 0.74, 0, ch);
+    floor.addColorStop(0, "rgba(188,214,240,0)");
+    floor.addColorStop(0.4, "rgba(188,214,240,0.8)");
+    floor.addColorStop(1, "#B6D2EC");
+    const vignette = ctxSafe.createRadialGradient(cw * 0.5, ch, 0, cw * 0.5, ch, Math.max(cw, ch) * 0.78);
+    vignette.addColorStop(0.4, "rgba(160,195,228,0)");
+    vignette.addColorStop(1, "rgba(150,185,220,0.18)");
+    const bands = [];
+    const stops = [
+      [0, [248, 252, 255]],
+      [0.46, [233, 243, 252]],
+      [1, [214, 232, 248]]
+    ];
+    const COUNT = 28;
+    for (let i = 0; i < COUNT; i++) {
+      const p = i / (COUNT - 1);
+      let a = stops[0];
+      let b = stops[stops.length - 1];
+      for (let j = 1; j < stops.length; j++) {
+        if (p <= stops[j][0]) {
+          a = stops[j - 1];
+          b = stops[j];
+          break;
+        }
+      }
+      const k = b[0] === a[0] ? 0 : (p - a[0]) / (b[0] - a[0]);
+      const c = a[1].map(function(v, j) {
+        return Math.round(v + (b[1][j] - v) * k);
+      });
+      bands.push("rgb(" + c[0] + "," + c[1] + "," + c[2] + ")");
+    }
+    const bubbles = [
+      { x: 0.12, size: 16, duration: 13, delay: -2 },
+      { x: 0.26, size: 9, duration: 16, delay: -7 },
+      { x: 0.44, size: 7, duration: 11, delay: -4 },
+      { x: 0.63, size: 13, duration: 15, delay: -9 },
+      { x: 0.78, size: 7, duration: 12, delay: -1 },
+      { x: 0.9, size: 11, duration: 17, delay: -6 }
+    ];
+    backdrop = { cw, ch, glow, deep, floor, vignette, bands, bubbles };
+    return backdrop;
+  }
+  let ctxSafe = null;
+  function drawBackdrop(ctx, canvas) {
+    ctxSafe = ctx;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const cache = backdropLayers(cw, ch);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (store.state.bg === "plain") {
+      ctx.fillStyle = "#F4F9FE";
+      ctx.fillRect(0, 0, cw, ch);
+      return;
+    }
+    const bandH = ch / cache.bands.length;
+    for (let i = 0; i < cache.bands.length; i++) {
+      ctx.fillStyle = cache.bands[i];
+      ctx.fillRect(0, Math.floor(i * bandH), cw, Math.ceil(bandH) + 1);
+    }
+    ctx.fillStyle = cache.glow;
+    ctx.fillRect(0, 0, cw, ch * 0.8);
+    ctx.fillStyle = cache.deep;
+    ctx.fillRect(0, ch * 0.62, cw, ch * 0.38);
+    for (let i = 0; i < cache.bubbles.length; i++) {
+      const b = cache.bubbles[i];
+      const phase = ((P.t + -b.delay) / b.duration % 1 + 1) % 1;
+      let alpha = 0;
+      if (phase < 0.12) alpha = 0.85 * (phase / 0.12);
+      else if (phase < 0.6) alpha = 0.85 - 0.15 * ((phase - 0.12) / 0.48);
+      else alpha = 0.7 * (1 - (phase - 0.6) / 0.4);
+      if (alpha <= 0.01) continue;
+      const scale = 0.9 + 0.25 * phase;
+      const x = b.x * cw + 18 * (cw / 720) * phase;
+      const y = ch + 30 * (ch / 1560) - phase * ch * 1.08;
+      const r = b.size / 2 * scale * (cw / 720);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, r * 0.16);
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x - r * 0.3, y - r * 0.34, r * 0.3, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = cache.floor;
+    ctx.fillRect(0, ch * 0.74, cw, ch * 0.26);
+    ctx.fillStyle = cache.vignette;
+    ctx.fillRect(0, 0, cw, ch);
+  }
+  function drawShadow(ctx) {
+    const s = size();
+    const gy = groundY();
+    const lift = Math.max(0, gy - P.y);
+    const k = Math.min(1, lift / (s.h * 0.75));
+    const w = s.w * 0.54;
+    const h = s.h * 0.052;
+    const opacity = 1 - 0.6 * k;
+    if (opacity <= 0.02) return;
+    if (!shadowGrad) {
+      shadowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      shadowGrad.addColorStop(0, "rgba(56,88,126,0.34)");
+      shadowGrad.addColorStop(0.55, "rgba(56,88,126,0.14)");
+      shadowGrad.addColorStop(0.74, "rgba(56,88,126,0)");
+    }
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.translate(P.x, gy + s.h * 0.474);
+    ctx.scale(w / 2 * (1 - 0.18 * k), h / 2 * (1 - 0.18 * k));
+    ctx.fillStyle = shadowGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  function identityMotion() {
+    return { scX: 1, scY: 1, dy: 0, rot: 0, tiltRot: 0, dx: 0, tiltDx: 0 };
+  }
+  function motion() {
+    const st = P.state;
+    const t = P.t * MOTION_SPEED;
+    const p = P.stateT;
+    const out = { scX: 1, scY: 1, dy: 0, rot: 0, tiltRot: 0, dx: 0, tiltDx: 0 };
+    if (st === "idle") {
+      const breathe = 0.5 - 0.5 * Math.cos(t / 4.4 * Math.PI * 2);
+      out.scX = 1 + 0.012 * breathe;
+      out.scY = 1 + 0.022 * breathe;
+      out.tiltRot = -0.5 + 1.1 * (0.5 - 0.5 * Math.cos(t / 7.5 * Math.PI * 2));
+    } else if (st === "walk") {
+      const phase = t / 0.52 % 1;
+      out.dy = -0.035 * Math.abs(Math.sin(phase * Math.PI * 2));
+      out.rot = -1.2 * Math.cos(phase * Math.PI * 2);
+    } else if (st === "jump") {
+      out.scX = 0.97;
+      out.scY = 1.05;
+    } else if (st === "land") {
+      const v = keyframe(Math.min(1, p / LAND_TIME), [
+        [0, [1.1, 0.9]],
+        [0.6, [0.97, 1.04]],
+        [1, [1, 1]]
+      ]);
+      out.scX = v[0];
+      out.scY = v[1];
+    } else if (st === "drag") {
+      out.tiltRot = -4 + 8 * (0.5 - 0.5 * Math.cos(t / 1.1 * Math.PI * 2));
+    } else if (st === "hiss") {
+      const v = keyframe(Math.min(1, p / 0.38), [
+        [0, [0, 0]],
+        [0.15, [-5.5, -1.6]],
+        [0.32, [5.5, 1.4]],
+        [0.5, [-3.7, -1]],
+        [0.68, [3.7, 0.8]],
+        [1, [0, 0]]
+      ]);
+      out.tiltDx = v[0];
+      out.tiltRot = v[1];
+    } else if (st === "happy") {
+      const v = keyframe(Math.min(1, p / HAPPY_TIME), [
+        [0, [0, 1, 1]],
+        [0.28, [-0.14, 0.98, 1.05]],
+        [0.62, [0, 1.05, 0.94]],
+        [1, [0, 1, 1]]
+      ]);
+      out.dy = v[0];
+      out.scX = v[1];
+      out.scY = v[2];
+    } else if (st === "shiver") {
+      const v = keyframe(Math.min(1, p / SHIVER_TIME), [
+        [0, [0, 0]],
+        [0.12, [-5.5, -1]],
+        [0.28, [5.5, 1]],
+        [0.44, [-4.6, -0.8]],
+        [0.6, [4.6, 0.8]],
+        [0.76, [-2.8, -0.4]],
+        [1, [0, 0]]
+      ]);
+      out.tiltDx = v[0];
+      out.tiltRot = v[1];
+    }
+    return out;
+  }
+  function drawFallback(ctx, left, top, w, h) {
+    ctx.save();
+    ctx.fillStyle = "rgba(120,160,210,0.55)";
+    ctx.beginPath();
+    ctx.ellipse(left + w / 2, top + h * 0.58, w * 0.33, h * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(left + w / 2 - w * 0.32, top + h * 0.62);
+    ctx.lineTo(left + w / 2 - w * 0.46, top + h * 0.5);
+    ctx.lineTo(left + w / 2 - w * 0.34, top + h * 0.42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(46,71,99,0.75)";
+    ctx.beginPath();
+    ctx.arc(left + w / 2 - w * 0.08, top + h * 0.54, w * 0.022, 0, Math.PI * 2);
+    ctx.arc(left + w / 2 + w * 0.08, top + h * 0.54, w * 0.022, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawCharacter(ctx) {
+    const s = size();
+    const left = P.x - s.w / 2;
+    const top = P.y - s.h / 2;
+    const idleSlot = pet().pools.idle[0];
+    const anim = animOf(P.animName) || animOf(idleSlot);
+    const sheet = sheetOf(P.animName) || sheetOf(idleSlot);
+    const m = sheet && P.state !== "land" && P.state !== "drag" ? identityMotion() : motion();
+    const ox = P.x;
+    const oy = top + s.h * 0.96;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.rotate(m.rot * Math.PI / 180);
+    ctx.translate(0, m.dy * s.h);
+    ctx.scale(m.scX, m.scY);
+    ctx.rotate(m.tiltRot * Math.PI / 180);
+    ctx.translate(m.tiltDx, 0);
+    ctx.translate(-ox, -oy);
+    if (sheet) {
+      const raw = Math.floor(P.animT * anim.fps);
+      const idx = anim.loop ? raw % anim.frames : Math.min(anim.frames - 1, raw);
+      ctx.drawImage(sheet, idx * anim.w, 0, anim.w, anim.h, left, top, s.w, s.h);
+    } else {
+      drawFallback(ctx, left, top, s.w, s.h);
+    }
+    ctx.restore();
+  }
+  function drawMarks(ctx, app) {
+    if (P.marks.length === 0) return;
+    const s = size();
+    const top = P.y - s.h / 2;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < P.marks.length; i++) {
+      const mk = P.marks[i];
+      const p = clamp((mk.t - mk.delay) / 0.6, 0, 1);
+      if (p <= 0) continue;
+      let alpha = p < 0.3 ? p / 0.3 : 1 - (p - 0.3) / 0.7;
+      alpha = clamp(alpha, 0, 1);
+      const dy2 = p < 0.3 ? 15 - 19 * (p / 0.3) : -4 - 44 * ((p - 0.3) / 0.7);
+      const scale = p < 0.3 ? 0.4 + 0.75 * (p / 0.3) : 1.15 - 0.2 * ((p - 0.3) / 0.7);
+      const rot = p < 0.3 ? -12 + 18 * (p / 0.3) : 6 - 6 * ((p - 0.3) / 0.7);
+      const x = P.x + mk.x * s.w;
+      const y = top + mk.y * s.h + dy2;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.rotate(rot * Math.PI / 180);
+      ctx.scale(scale, scale);
+      ctx.font = "italic 800 " + mk.size + "px " + (app && app.font ? app.font : "sans-serif");
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "rgba(255,255,255,0.8)";
+      ctx.strokeText("\uFF01", 0, 0);
+      ctx.fillStyle = "#EE6B6B";
+      ctx.fillText("\uFF01", 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function wrapLines(ctx, text, maxWidth, fontKey) {
+    const b = P.bubble;
+    if (!b) return [];
+    if (b.lines && b.fontKey === fontKey) return b.lines;
+    const lines = [];
+    let line = "";
+    for (let i = 0; i < text.length; i++) {
+      const next = line + text[i];
+      if (line && ctx.measureText(next).width > maxWidth) {
+        lines.push(line);
+        line = text[i];
+      } else {
+        line = next;
+      }
+    }
+    if (line) lines.push(line);
+    b.lines = lines;
+    b.fontKey = fontKey;
+    return lines;
+  }
+  function drawBubble(ctx, app) {
+    const b = P.bubble;
+    if (!b || !app.box) return;
+    const s = size();
+    const font = app.font;
+    const fontSize = 30;
+    const fontKey = fontSize + "px " + font;
+    ctx.save();
+    ctx.font = fontKey;
+    const maxTextW = Math.min(app.W * 0.62, 420);
+    const lines = wrapLines(ctx, b.text, maxTextW, fontKey);
+    const padX = 20;
+    const padY = 13;
+    const lineH = fontSize * 1.35;
+    let textW = 0;
+    for (let i = 0; i < lines.length; i++) textW = Math.max(textW, ctx.measureText(lines[i]).width);
+    const w = textW + padX * 2;
+    const h = lines.length * lineH + padY * 2;
+    let cx = P.x;
+    const leftLimit = 8 + w / 2;
+    const rightLimit = app.W - 8 - w / 2;
+    cx = clamp(cx, leftLimit, Math.max(leftLimit, rightLimit));
+    // 气泡上移角色高度的 8%，顶部保留安全区间距。
+    const bottom = Math.max(P.y - s.h / 2 + s.h * 0.04, app.box.top + h + 8);
+    const progress = clamp(b.t / BUBBLE_IN, 0, 1);
+    const eased = easeOutBack(progress);
+    const appearAlpha = b.t < BUBBLE_OUT ? clamp(b.t / BUBBLE_OUT, 0, 1) : b.gone > 0 ? clamp(1 - b.gone / BUBBLE_OUT, 0, 1) : 1;
+    const scale = 0.94 + 0.06 * eased;
+    const offsetY = 8 * (1 - eased);
+    ctx.save();
+    ctx.globalAlpha = appearAlpha;
+    ctx.translate(cx, bottom + offsetY);
+    ctx.scale(scale, scale);
+    ctx.translate(-cx, -(bottom + offsetY));
+    ctx.shadowColor = "rgba(60,100,150,0.16)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 8;
+    roundRect(ctx, cx - w / 2, bottom - h, w, h, 22);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.save();
+    ctx.translate(cx, bottom - 4);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-7, -7, 14, 14);
+    ctx.restore();
+    ctx.fillStyle = INK;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = fontKey;
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], cx, bottom - h + padY + lineH * (i + 0.5));
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+  function render(ctx, app) {
+    drawBackdrop(ctx, app.canvas);
+    if (!P.hasStage) return;
+    app.applyDesignTransform(ctx);
+    drawShadow(ctx);
+    drawCharacter(ctx);
+    drawMarks(ctx, app);
+    app.applyDesignTransform(ctx);
+    drawBubble(ctx, app);
+  }
+  return {
+    // 场景接口
+    setStage,
+    update,
+    render,
+    hit,
+    // 动作
+    tap,
+    jump,
+    walkTo,
+    hiss,
+    headpat,
+    center,
+    applyScale,
+    beginDrag,
+    moveDrag,
+    endDrag,
+    say,
+    // 读状态
+    get state() {
+      return P.state;
+    },
+    get dragging() {
+      return P.dragging;
+    },
+    hintAlpha() {
+      return P.hintT > 0.5 ? 1 : clamp(P.hintT / 0.5, 0, 1);
+    },
+    hintText() {
+      return P.mode === "detail" ? "\u62D6\u4E00\u62D6 \xB7 \u957F\u6309\u6478\u5934" : "\u6233\u4E00\u4E0B \xB7 \u8FDE\u70B9\u4E24\u4E0B\u8DF3";
+    },
+    get mode() {
+      return P.mode;
+    }
+  };
+}
+function roundRect2(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+function drawWhaleGlyph(ctx, cx, cy, size, color) {
+  const s = size / 40;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-19, -7);
+  ctx.bezierCurveTo(-20.5, -14, -12.5, -17.5, -7.5, -12);
+  ctx.bezierCurveTo(-4.5, -8.5, -2, -2.5, 0, 3);
+  ctx.bezierCurveTo(2, -2.5, 4.5, -8.5, 7.5, -12);
+  ctx.bezierCurveTo(12.5, -17.5, 20.5, -14, 19, -7);
+  ctx.bezierCurveTo(18, 1.5, 10, 6.5, 0, 8);
+  ctx.bezierCurveTo(-10, 6.5, -18, 1.5, -19, -7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-3.2, 5);
+  ctx.bezierCurveTo(-3, 10, -2, 13.5, 0, 16);
+  ctx.bezierCurveTo(2, 13.5, 3, 10, 3.2, 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+function drawCapsule(ctx, app, text, cx, cy, alpha, maxWidth) {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  let fontSize = 27;
+  let padX = 30;
+  ctx.font = fontSize + "px " + app.font;
+  let w = ctx.measureText(text).width + padX * 2;
+  if (maxWidth && w > maxWidth) {
+    const k = maxWidth / w;
+    fontSize = Math.max(18, Math.floor(fontSize * k));
+    padX = Math.max(14, Math.round(padX * k));
+    ctx.font = fontSize + "px " + app.font;
+    w = ctx.measureText(text).width + padX * 2;
+  }
+  const h = 60;
+  ctx.shadowColor = "rgba(60,100,150,0.13)";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 7;
+  roundRect2(ctx, cx - w / 2, cy - h / 2, w, h, h / 2);
+  ctx.fillStyle = "rgba(255,255,255,0.74)";
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(255,255,255,0.9)";
+  ctx.stroke();
+  ctx.fillStyle = COLORS.inkSoft;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, cx, cy + 1);
+  ctx.restore();
+}
+function drawPrimaryButton(ctx, app, rect, label, pressed) {
+  const w = rect.right - rect.left;
+  const h = rect.bottom - rect.top;
+  const cx = rect.left + w / 2;
+  const cy = rect.top + h / 2;
+  const r = h / 2;
+  ctx.save();
+  if (pressed) {
+    ctx.translate(0, 3);
+    ctx.scale(0.985, 0.965);
+    ctx.translate(cx * (1 / 0.985 - 1), cy * (1 / 0.965 - 1));
+  }
+  ctx.shadowColor = "rgba(71,116,178,0.38)";
+  ctx.shadowBlur = 26;
+  ctx.shadowOffsetY = 12;
+  const grad = ctx.createLinearGradient(0, rect.top, 0, rect.bottom);
+  grad.addColorStop(0, "#8FB3EC");
+  grad.addColorStop(0.55, "#6E9BDD");
+  grad.addColorStop(1, "#5285C6");
+  roundRect2(ctx, rect.left, rect.top, w, h, r);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.save();
+  roundRect2(ctx, rect.left, rect.top, w, h, r);
+  ctx.clip();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(255,255,255,0.62)";
+  roundRect2(ctx, rect.left + 1.5, rect.top + 1.5, w - 3, h - 3, r - 1.5);
+  ctx.stroke();
+  const gloss = ctx.createLinearGradient(0, rect.top + 6, 0, rect.top + h * 0.6);
+  gloss.addColorStop(0, "rgba(255,255,255,0.42)");
+  gloss.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gloss;
+  roundRect2(ctx, rect.left + 8, rect.top + 5, w - 16, h * 0.52, r - 8);
+  ctx.fill();
+  ctx.restore();
+  ctx.font = "42px " + app.font;
+  const textW = ctx.measureText(label).width;
+  const iconSize = 42;
+  const gap = 16;
+  const totalW = iconSize + gap + textW;
+  const startX = cx - totalW / 2;
+  drawWhaleGlyph(ctx, startX + iconSize / 2, cy - 2, iconSize, "#fff");
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, startX + iconSize + gap, cy + 1);
+  ctx.restore();
+}
+function drawPanelCell(ctx, app, rect, label, value, active) {
+  const w = rect.right - rect.left;
+  const h = rect.bottom - rect.top;
+  const cx = rect.left + w / 2;
+  ctx.save();
+  roundRect2(ctx, rect.left, rect.top, w, h, 18);
+  if (active) {
+    ctx.fillStyle = COLORS.accent;
+    ctx.fill();
+  } else {
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(214,228,242,0.9)";
+    ctx.stroke();
+  }
+  const hasValue = value != null && value !== "";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = active ? "#fff" : COLORS.ink;
+  ctx.font = (hasValue ? "28px " : "31px ") + app.font;
+  ctx.fillText(label, cx, hasValue ? rect.top + h * 0.36 : rect.top + h / 2);
+  if (hasValue) {
+    ctx.fillStyle = active ? "rgba(255,255,255,0.88)" : COLORS.inkSoft;
+    ctx.font = "24px " + app.font;
+    ctx.fillText(value, cx, rect.top + h * 0.71);
+  }
+  ctx.restore();
+}
+function drawPanelTray(ctx, rect) {
+  const w = rect.right - rect.left;
+  const h = rect.bottom - rect.top;
+  ctx.save();
+  ctx.shadowColor = "rgba(60,100,150,0.18)";
+  ctx.shadowBlur = 28;
+  ctx.shadowOffsetY = 12;
+  roundRect2(ctx, rect.left, rect.top, w, h, 28);
+  ctx.fillStyle = "rgba(226,238,251,0.86)";
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255,255,255,0.92)";
+  ctx.stroke();
+  ctx.restore();
+}
+function drawScaleLabel(ctx, app, text, right, y) {
+  ctx.save();
+  ctx.font = "27px " + app.font;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(110,135,163,0.72)";
+  ctx.fillText(text, right, y);
+  ctx.restore();
+}
+function drawSwitchCapsule(ctx, app, rect, label, pressed) {
+  const w = rect.right - rect.left;
+  const h = rect.bottom - rect.top;
+  ctx.save();
+  ctx.globalAlpha = pressed ? 0.82 : 1;
+  ctx.shadowColor = "rgba(60,100,150,0.13)";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 7;
+  roundRect2(ctx, rect.left, rect.top, w, h, h / 2);
+  ctx.fillStyle = "rgba(255,255,255,0.82)";
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(255,255,255,0.92)";
+  ctx.stroke();
+  const iconSize = h * 0.5;
+  const iconCx = rect.left + h * 0.62;
+  // 双向箭头说明此胶囊用于切换角色，两处入口保持一致。
+  ctx.save();
+  ctx.translate(iconCx, rect.top + h / 2);
+  ctx.scale(iconSize / 40, iconSize / 40);
+  ctx.strokeStyle = COLORS.accent;
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(-12, -6);
+  ctx.lineTo(12, -6);
+  ctx.lineTo(6, -12);
+  ctx.moveTo(12, -6);
+  ctx.lineTo(6, 0);
+  ctx.moveTo(12, 6);
+  ctx.lineTo(-12, 6);
+  ctx.lineTo(-6, 0);
+  ctx.moveTo(-12, 6);
+  ctx.lineTo(-6, 12);
+  ctx.stroke();
+  ctx.restore();
+  ctx.font = "27px " + app.font;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = COLORS.ink;
+  const textX = iconCx + iconSize * 0.62;
+  ctx.fillText(label, textX, rect.top + h / 2, Math.max(1, rect.right - textX - 16));
+  ctx.restore();
+}
+function inside(rect, point) {
+  return point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom;
+}
+
+}).call(this, __douyinInteractBridgeEnv.win, __douyinInteractBridgeEnv.loadDetail);
+
+};
+})(void 0, (typeof GameGlobal !== 'undefined' && GameGlobal || globalThis).dy).call(this);
