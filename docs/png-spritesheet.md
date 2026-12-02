@@ -32,6 +32,6 @@ python scripts/pack-pose-sheet.py /tmp/model-pose.png /tmp/juggle.png \
 
 ## 接入与验收
 
-1. 将 PNG 放进对应角色分包的 `assets/anim/`，按动作 ID 命名。详情动作清单记录名称、分类、帧数和 JSON 取帧配置，交互动作继续沿用各角色的动作池和 ID。
+1. 将 PNG 放进对应角色分包的 `assets/anim/`，按动作 ID 命名。将导出的 JSON 取帧参数写入[详情动作清单](../douyin-interact-content/detail/dy-web-chunks/pose-atlases.js)。分包中只放运行需要的 PNG，交互动作沿用各角色的动作池和 ID。
 2. 在模拟器里检查浅海、窗边和透明背景。核对白色头饰、围裙和袜子、首尾姿势、脚底位置、道具和动作结束后回到待机。
 3. 从仓库根目录用 `python3 scripts/pack-pet.py /tmp/window-guests.zip` 打包。运行包只放图集与配置，生图原图和分镜留在制作目录。ZIP 上限为 50 MB，逐角色查看分包体积。

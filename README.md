@@ -12,7 +12,7 @@
 
 - [实施方案](docs/implementation.md) · 角色阵容、源工程、播放能力和小站验收。
 - [素材接入规范](docs/assets.md) · 文件规格、来源授权和模型候选。
-- [PNG 动作图集流程](docs/webp-spritesheet.md) · 从角色参考图直接生成关键姿势、打包和验收。
+- [PNG 动作图集流程](docs/png-spritesheet.md) · 从角色参考图直接生成关键姿势、打包和验收。
 - [角色与动作手册](docs/character-guide.md) · 各 AI 宠物的性格、台词、造型和生成动作。
 - [UI 与交互](docs/ui-interaction.md) · Feed 和详情的设计稿，以及背景、隐藏控件和动作列表。
 

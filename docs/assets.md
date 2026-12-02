@@ -2,11 +2,17 @@
 
 角色性格、外形锚点、台词和动作分镜见[角色与动作手册](character-guide.md)。
 
-新动作以角色定稿、动作分镜及关键姿势为源。直接调用生图模型画姿势，再压成运行用的透明 PNG。 [PNG 动作图集流程](webp-spritesheet.md)
+新动作以角色定稿、动作分镜及关键姿势为源。直接调用生图模型画姿势，再压成运行用的透明 PNG。 [PNG 动作图集流程](png-spritesheet.md)
 
 ## 运行素材
 
-小鲸 Q 版 114 条、花嫁蕾姆 75 条，均为 8 帧透明 PNG 并按角色分包。动作 ID、名称、分类与取帧配置见[详情动作清单](../douyin-interact-content/detail/dy-web-chunks/desktop-shows.js)。详情点选演出后解码对应图集，播放完成后释放。Feed 主包只带大鲸鱼的 [待机 PNG](../douyin-interact-content/assets/anim/xiaojing-original/idle.png)，详情页的「窗边小憩」复用这张图集。 大鲸鱼原画版的 21 条交互图集使用豆包 Seedream 5.5，进入详情后从独立分包加载。走路和转身为 12 帧，其余交互动作为 6 或 8 帧。
+| 资源 | 位置与加载方式 |
+| --- | --- |
+| Feed 待机和浅海背景 | 主包的 [大鲸鱼待机](../douyin-interact-content/assets/anim/xiaojing-original/idle.png) 与 [浅海背景](../douyin-interact-content/assets/scenes/ocean.jpg)。详情的「窗边小憩」复用待机图集 |
+| 详情背景与头像 | [窗边背景](../douyin-interact-content/detail/assets/scenes/) 和[头像缩略图](../douyin-interact-content/detail/assets/ui/)随详情加载 |
+| 大鲸鱼原画版 | [交互图集](../douyin-interact-content/pet-xiaojing-original/assets/anim/)共 21 条，来自豆包 Seedream 5.5。进入详情后加载。走路和转身为 12 帧，其余为 6 或 8 帧 |
+| 小鲸 Q 版与花嫁蕾姆 | [小鲸图集](../douyin-interact-content/pet-xiaojing/assets/anim/) 114 条、[蕾姆图集](../douyin-interact-content/pet-rem/assets/anim/) 75 条，均为 8 帧透明 PNG，按角色加载 |
+| 动作配置 | [动作清单](../douyin-interact-content/detail/dy-web-chunks/pose-atlases.js)集中登记动作 ID、名称、分类、格数和播放时序。演出图集在点选后解码，播放完成后释放 |
 
 旧桌面动作的参考与源视频位于独立桌面仓库。小站的制作、打包与运行只读取本仓库的角色参考和 PNG 图集。 [桌面插件仓库](https://github.com/zhuba-Ahhh/dsh-pet)
 

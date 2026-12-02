@@ -31,7 +31,7 @@ const {
   PET_GROUPS, drawCapsule, drawControl, drawCover, drawIcon, drawLoadStatus, drawPanelCell,
   inside, petDef, petGroup, roundRect2
 } = require("../../dy-web-chunks/chunk-TUUMTUGF.js");
-const poseAtlases = require("./desktop-shows.js");
+const poseAtlases = require("./pose-atlases.js");
 for (const [id, entries] of Object.entries(poseAtlases)) {
   const pet = petDef(id);
   for (const [slot, name, group, frames, atlas] of entries) {
