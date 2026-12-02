@@ -28,16 +28,24 @@ __export(detail_6VXJGZNN_exports, {
 });
 module.exports = __toCommonJS(detail_6VXJGZNN_exports);
 const {
-  DEFAULT_APPEARANCE, drawCapsule, drawControl, drawCover, drawIcon, drawPanelCell,
-  inside, petDef, roundRect2
+  PET_GROUPS, desktopShow, drawCapsule, drawControl, drawCover, drawIcon, drawPanelCell,
+  inside, petDef, petGroup, roundRect2
 } = require("../../dy-web-chunks/chunk-TUUMTUGF.js");
-const VIDEO_SRC = "detail/assets/video/xiaojing-original.mp4";
+const desktopShows = require("./desktop-shows.js");
+for (const [id, entries] of Object.entries(desktopShows)) {
+  const pet = petDef(id);
+  for (const [slot, name, group, frames] of entries) {
+    pet.shows.push([slot, name, group]);
+    pet.anims[slot] = desktopShow(frames, 256);
+  }
+}
 const BACKGROUNDS = ["scene", "window", "plain"];
-const THUMBS = {
-  [DEFAULT_APPEARANCE]: "detail/assets/ui/whale.png",
-  xiaojing: "detail/assets/ui/chibi.png",
-  rem: "detail/assets/ui/rem.png"
-};
+const SHOW_GROUPS = ["常用", "日常", "玩耍", "吃喝", "节日", "桌面"];
+const SHOWS_PER_PAGE = 6;
+const PET_COLUMNS = 3;
+const PETS_PER_PAGE = PET_COLUMNS * 2;
+const PET_PAGES = Math.ceil(PET_GROUPS.length / PETS_PER_PAGE);
+const PET_ROWS = Math.ceil(Math.min(PET_GROUPS.length, PETS_PER_PAGE) / PET_COLUMNS);
 const GAP = 14;
 const HIT = 88;
 const LONG_PRESS = 620;
@@ -57,23 +65,36 @@ function createScene() {
   let ocean;
   let windowArt;
   let thumbs;
+  let stageAppearance;
   let immersive = true;
   let panel = "";
+  let petPage = 0;
   let backgroundPreview = null;
   let pressed = "";
   let touch = null;
   let movie = null;
   let movieError = false;
+  let pendingShow = null;
+  let failedShow = "";
+  let showGroup = "常用";
+  let showPage = 0;
 
   function layout() {
     const box = app.box || app.safe;
     const outer = drawingRect(box, 8);
     const wide = width(outer);
-    const modalHeight = Math.min(300, height(outer) * 0.41);
+    let modalHeight = Math.min(300, height(outer) * 0.41);
+    if (panel === "shows") modalHeight = Math.min(420, height(outer) * 0.55);
+    if (panel === "pet") {
+      const gridHeight = HIT + PET_ROWS * (156 + GAP) + GAP + (PET_PAGES > 1 ? HIT : 0);
+      modalHeight = Math.min(gridHeight, height(outer) * 0.58);
+    }
     const sheet = rect(outer.left, outer.bottom - modalHeight, wide, modalHeight);
     const toolbarY = outer.top + HIT / 2;
     const frameTop = outer.top + HIT + GAP;
-    const frameBottom = Math.max(frameTop + 32, panel ? sheet.top - GAP : outer.bottom - 228);
+    const hasStyles = petGroup(app.pet.appearance).appearances.length > 1;
+    const toolbarHeight = hasStyles ? 228 : HIT + 2 * GAP;
+    const frameBottom = Math.max(frameTop + 32, panel ? sheet.top - GAP : outer.bottom - toolbarHeight);
     const frame = rect(outer.left, frameTop, wide, frameBottom - frameTop);
     const immersiveStage = rect(outer.left, outer.top, wide, Math.max(32, height(outer) - 54));
     const videoFrame = immersive ? outer : rect(outer.left, outer.top, wide, height(outer) - HIT - 8);
@@ -82,13 +103,26 @@ function createScene() {
     return {outer, sheet, toolbarY, frame, actor, videoFrame};
   }
   function syncStage() {
+    stageAppearance = app.pet.appearance;
     app.pet.setStage(layout().actor, "detail");
+  }
+  function showPageData() {
+    const shows = petDef(app.pet.appearance).shows || [];
+    const items = shows.filter(entry => (entry[2] || "常用") === showGroup);
+    const total = Math.max(1, Math.ceil(items.length / SHOWS_PER_PAGE));
+    const page = Math.min(showPage, total - 1);
+    return {total, page, items: items.slice(page * SHOWS_PER_PAGE, (page + 1) * SHOWS_PER_PAGE)};
   }
 
   function buttons(ui) {
     const {outer, toolbarY, frame, sheet, videoFrame} = ui;
     const result = [];
     const add = (id, name, bounds, extra) => result.push({id, name, bounds, ...extra});
+    function addPageControls(type, page, total) {
+      const y = sheet.bottom - HIT / 2;
+      if (page > 0) add(type + "-prev", "left", centered(midX(sheet) - 120, y, HIT), {round: true});
+      if (page + 1 < total) add(type + "-next", "right", centered(midX(sheet) + 120, y, HIT), {round: true});
+    }
     const eye = centered(outer.right - HIT / 2 - 50, outer.bottom - HIT / 2, HIT);
     const needsRetry = app.pet.appearanceError || movieError;
     if (immersive) {
@@ -116,9 +150,34 @@ function createScene() {
         });
         add("confirm", "check", centered(midX(sheet), sheet.bottom - HIT / 2, HIT), {primary: true, round: true});
       } else if (panel === "pet") {
-        const tileW = Math.min(210, (width(sheet) - GAP * 3) / 2);
-        add("select:" + DEFAULT_APPEARANCE, "", centered(midX(sheet) - (tileW + GAP) / 2, midY(sheet) + 14, tileW, 152), {appearance: DEFAULT_APPEARANCE});
-        add("select:rem", "", centered(midX(sheet) + (tileW + GAP) / 2, midY(sheet) + 14, tileW, 152), {appearance: "rem"});
+        const tileW = (width(sheet) - (PET_COLUMNS + 1) * GAP) / PET_COLUMNS;
+        const navHeight = PET_PAGES > 1 ? HIT : 0;
+        const tileH = Math.min(156, (height(sheet) - HIT - navHeight - (PET_ROWS + 1) * GAP) / PET_ROWS);
+        const first = petPage * PETS_PER_PAGE;
+        PET_GROUPS.slice(first, first + PETS_PER_PAGE).forEach((group, i) => {
+          const x = sheet.left + GAP + i % PET_COLUMNS * (tileW + GAP);
+          const y = sheet.top + HIT + Math.floor(i / PET_COLUMNS) * (tileH + GAP);
+          add("pet:" + group.id, "", rect(x, y, tileW, tileH), {pet: group});
+        });
+        addPageControls("pets", petPage, PET_PAGES);
+      } else if (panel === "shows") {
+        const {page, total, items} = showPageData();
+        const gap = GAP / 2;
+        const tabW = (width(sheet) - 2 * GAP - gap * (SHOW_GROUPS.length - 1)) / SHOW_GROUPS.length;
+        SHOW_GROUPS.forEach((group, i) => {
+          add("show-group:" + group, "", rect(sheet.left + GAP + i * (tabW + gap), sheet.top + 67, tabW, 60),
+            {group, selected: showGroup === group});
+        });
+        const cellW = (width(sheet) - 4 * GAP) / 3;
+        const top = sheet.top + 139;
+        const cellH = Math.min(88, (height(sheet) - 139 - HIT - GAP) / 2);
+        items.forEach(([slot, title], i) => {
+          add("perform:" + slot, "", rect(sheet.left + GAP + i % 3 * (cellW + GAP),
+            top + Math.floor(i / 3) * (cellH + GAP), cellW, cellH), {
+            label: title, value: pendingShow?.slot === slot ? "加载中…" : failedShow === slot ? "点击重试" : ""
+          });
+        });
+        addPageControls("shows", page, total);
       } else {
         const names = [
           ["name", "名字", app.whale.state.name],
@@ -135,19 +194,22 @@ function createScene() {
       }
       return result;
     }
-    add("pet", "down", rect(outer.left, toolbarY - HIT / 2, 116, HIT), {avatar: true});
+    add("pet", "down", rect(outer.left, toolbarY - HIT / 2, 188, HIT), {avatar: true});
     ["background", "hide", "more"].forEach((name, i) => {
       add(name, name, centered(outer.right - HIT / 2 - (2 - i) * (HIT + 4), toolbarY, HIT), {});
     });
 
-    const ids = app.pet.appearance === "rem" ? ["rem"] : [DEFAULT_APPEARANCE, "xiaojing"];
-    const tileW = Math.min(216, (width(outer) - GAP) / 2);
-    ids.forEach((id, i) => {
-      add("select:" + id, "", centered(midX(outer) + (i - (ids.length - 1) / 2) * (tileW + GAP),
-        outer.bottom - 158, tileW, 110), {appearance: id});
-    });
-    const hasVideo = app.pet.appearance === DEFAULT_APPEARANCE;
-    const actions = hasVideo ? ["pat", "speech", "play"] : ["pat", "speech"];
+    const ids = petGroup(app.pet.appearance).appearances;
+    if (ids.length > 1) {
+      const tileW = Math.min(216, (width(outer) - (ids.length - 1) * GAP) / ids.length);
+      ids.forEach((id, i) => {
+        add("select:" + id, "", centered(midX(outer) + (i - (ids.length - 1) / 2) * (tileW + GAP),
+          outer.bottom - 158, tileW, 110), {appearance: id});
+      });
+    }
+    const appearance = petDef(app.pet.appearance);
+    const actions = ["pat", "speech"];
+    if (appearance.video || appearance.shows?.length) actions.push("play");
     actions.forEach((name, i) => {
       const w = Math.min(146, (width(outer) - (actions.length - 1) * GAP) / actions.length);
       add(name, name, centered(midX(outer) + (i - (actions.length - 1) / 2) * (w + GAP),
@@ -213,11 +275,27 @@ function createScene() {
     playback.timeout = __douyinInteractBridgeWin.setTimeout(fail, 8000);
     video.muted = app.whale.state.muted;
     try {
-      video.src = VIDEO_SRC;
+      video.src = petDef(app.pet.appearance).video;
       Promise.resolve(video.play()).catch(fail);
     } catch {
       fail();
     }
+  }
+
+  async function playShow(slot) {
+    if (pendingShow) return;
+    const request = {slot};
+    pendingShow = request;
+    failedShow = "";
+    app.invalidate();
+    const loaded = await app.pet.performShow(slot, () => panel === "shows" && pendingShow === request, () => {
+      panel = "";
+      syncStage();
+    });
+    if (pendingShow !== request) return;
+    pendingShow = null;
+    if (!loaded && panel === "shows") failedShow = slot;
+    app.invalidate();
   }
 
   function act(id) {
@@ -227,20 +305,42 @@ function createScene() {
       backgroundPreview = whale.state.bg;
     } else if (id === "pet" || id === "more") {
       panel = id === "pet" ? "pet" : "settings";
+      if (panel === "pet") {
+        petPage = Math.floor(PET_GROUPS.indexOf(petGroup(app.pet.appearance)) / PETS_PER_PAGE);
+      }
     } else if (id === "dismiss" || id === "confirm") {
       if (id === "confirm") whale.setBackground(backgroundPreview);
+      if (panel === "shows") pendingShow = null;
       panel = "";
       backgroundPreview = null;
     } else if (id.startsWith("bg:")) {
       backgroundPreview = id.slice(3);
-    } else if (id.startsWith("select:")) {
-      const chosen = id.slice(7);
-      app.pet.selectAppearance(chosen === DEFAULT_APPEARANCE && panel === "pet" && app.pet.appearance === "xiaojing" ? "xiaojing" : chosen);
+    } else if (id.startsWith("select:") || id.startsWith("pet:")) {
+      const chosen = panel === "pet"
+        ? whale.appearanceFor(PET_GROUPS.find(group => group.id === id.slice(4)))
+        : id.slice(7);
+      app.pet.selectAppearance(chosen);
       movieError = false;
       panel = "";
+    } else if (id === "pets-prev" || id === "pets-next") {
+      petPage += id === "pets-prev" ? -1 : 1;
     } else if (id === "hide" || id === "show") {
       immersive = id === "hide";
-    } else if (id === "play") playVideo();
+    } else if (id === "play") {
+      if (petDef(app.pet.appearance).video) playVideo();
+      else {
+        failedShow = "";
+        showGroup = "常用";
+        showPage = 0;
+        panel = "shows";
+      }
+    } else if (id.startsWith("show-group:")) {
+      showGroup = id.slice(11);
+      showPage = 0;
+    } else if (id === "shows-prev" || id === "shows-next") {
+      const delta = id === "shows-next" ? 1 : -1;
+      showPage = showPageData().page + delta;
+    } else if (id.startsWith("perform:")) void playShow(id.slice(8));
     else if (id === "end") closeVideo();
     else if (id === "pause" && movie?.ready) {
       const active = movie;
@@ -296,28 +396,46 @@ function createScene() {
     if (b.retry) return;
     const bounds = b.bounds;
     const x = midX(bounds), y = midY(bounds);
+    if (b.group) {
+      drawControl(ctx, bounds, {selected: b.selected, radius: 18});
+      ctx.save();
+      ctx.fillStyle = "#324C60";
+      ctx.font = "25px " + app.font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(b.group, x, y);
+      ctx.restore();
+      return;
+    }
     if (b.label) {
       drawPanelCell(ctx, app, bounds, b.label, b.value, false);
       return;
     }
     if (b.avatar) {
-      const portrait = centered(bounds.left + 35, y, 60);
-      drawControl(ctx, portrait, {radius: 30});
+      const pill = rect(bounds.left, y - 34, width(bounds), 68);
+      const portrait = centered(bounds.left + 35, y, 54);
+      drawControl(ctx, pill, {radius: 34, pressed: b.id === pressed});
       const image = thumbs[app.pet.appearance]?.image;
       if (image) {
         ctx.save();
-        roundRect2(ctx, portrait.left, portrait.top, 60, 60, 30);
+        roundRect2(ctx, portrait.left, portrait.top, 54, 54, 27);
         ctx.clip();
         const side = image.width * 0.82;
-        ctx.drawImage(image, (image.width - side) / 2, image.height * 0.04, side, side, portrait.left, portrait.top, 60, 60);
+        ctx.drawImage(image, (image.width - side) / 2, image.height * 0.04, side, side, portrait.left, portrait.top, 54, 54);
         ctx.restore();
       }
-      drawIcon(ctx, "down", x + 33, y, 46);
+      ctx.save();
+      ctx.font = "27px " + app.font;
+      ctx.fillStyle = "#324C60";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("换宠", bounds.left + 70, y);
+      ctx.restore();
+      drawIcon(ctx, "down", bounds.right - 31, y, 33);
       return;
     }
-    const look = b.round ? centered(x, y, 70) : b.background !== undefined || b.appearance ? bounds : drawingRect(bounds, 5);
-    const picked = panel === "pet" && b.appearance === DEFAULT_APPEARANCE
-      ? app.pet.appearance !== "rem" : b.appearance && b.appearance === app.pet.appearance;
+    const look = b.round ? centered(x, y, 70) : b.background !== undefined || b.pet || b.appearance ? bounds : drawingRect(bounds, 5);
+    const picked = b.pet ? b.pet === petGroup(app.pet.appearance) : b.appearance === app.pet.appearance;
     const selected = picked || b.background !== undefined && backgroundPreview === b.background;
     if (!b.plain) drawControl(ctx, look, {primary: b.primary, selected, pressed: b.id === pressed, radius: b.round ? 35 : 23});
     if (b.background !== undefined) {
@@ -342,12 +460,23 @@ function createScene() {
         ctx.fillRect(tile.left, tile.top, width(tile), height(tile));
       }
       ctx.restore();
-    } else if (b.appearance) {
-      const image = thumbs[b.appearance]?.image;
+    } else if (b.pet || b.appearance) {
+      const image = thumbs[b.pet?.portrait || b.appearance]?.image;
+      const imageHeight = height(bounds) - (b.pet ? 46 : 14);
+      const imageY = bounds.top + 7 + imageHeight / 2;
       if (image) {
-        const scale = Math.min((width(bounds) - 20) / image.width, (height(bounds) - 14) / image.height);
-        ctx.drawImage(image, x - image.width * scale / 2, y - image.height * scale / 2, image.width * scale, image.height * scale);
-      } else drawCapsule(ctx, app, petDef(b.appearance).name, x, y, 1, width(bounds) - 8);
+        const scale = Math.min((width(bounds) - 20) / image.width, imageHeight / image.height);
+        ctx.drawImage(image, x - image.width * scale / 2, imageY - image.height * scale / 2, image.width * scale, image.height * scale);
+      }
+      if (b.pet) {
+        ctx.save();
+        ctx.font = "27px " + app.font;
+        ctx.fillStyle = "#324C60";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(b.pet.name, x, bounds.bottom - 26, width(bounds) - 18);
+        ctx.restore();
+      } else if (!image) drawCapsule(ctx, app, petDef(b.appearance).name, x, y, 1, width(bounds) - 8);
     } else {
       drawIcon(ctx, b.name, x, y, b.round ? 39 : 44, b.primary || b.id === "pause" ? "#F7FAF9" : undefined);
     }
@@ -392,6 +521,7 @@ function createScene() {
     return bg === "window" ? windowArt.image : bg === "scene" ? ocean.image : null;
   }
   function render(ctx) {
+    if (stageAppearance !== app.pet.appearance) syncStage();
     const ui = layout();
     const bg = backgroundPreview ?? app.whale.state.bg;
     try {
@@ -415,6 +545,25 @@ function createScene() {
       ctx.fillStyle = "#C8D5DC";
       roundRect2(ctx, midX(sheet) - 25, sheet.top + 16, 50, 5, 3);
       ctx.fill();
+      if (panel === "pet") {
+        ctx.save();
+        ctx.font = "600 30px " + app.font;
+        ctx.fillStyle = "#324C60";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("换宠", sheet.left + 24, sheet.top + HIT / 2 + 5);
+        ctx.restore();
+      }
+      if (panel === "shows" || panel === "pet" && PET_PAGES > 1) {
+        const {page, total} = panel === "shows" ? showPageData() : {page: petPage, total: PET_PAGES};
+        ctx.save();
+        ctx.font = "25px " + app.font;
+        ctx.fillStyle = "#324C60";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText((page + 1) + " / " + total, midX(sheet), sheet.bottom - HIT / 2);
+        ctx.restore();
+      }
     }
     const loading = app.pet.appearanceLoading || movie && !movie.ready;
     const failed = app.pet.appearanceError || movieError;
@@ -437,7 +586,9 @@ function createScene() {
       app = hostApp;
       ocean = app.loadArt("assets/scenes/ocean.jpg");
       windowArt = app.loadArt("detail/assets/scenes/window.jpg");
-      thumbs = Object.fromEntries(Object.entries(THUMBS).map(([id, path]) => [id, app.loadArt(path)]));
+      thumbs = Object.fromEntries(PET_GROUPS.flatMap(group => group.appearances.map(id =>
+        [id, app.loadArt("detail/assets/ui/" + petDef(id).thumbnail)]
+      )));
       syncStage();
       app.invalidate();
     },
@@ -447,9 +598,16 @@ function createScene() {
     },
     unmount() {
       cancelPress();
+      pendingShow = null;
+      panel = "";
       if (movie) closeVideo();
     },
     onHide() {
+      if (panel === "shows") {
+        pendingShow = null;
+        panel = "";
+        syncStage();
+      }
       if (movie) closeVideo();
     },
     onLayout: syncStage,

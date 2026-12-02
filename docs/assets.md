@@ -6,7 +6,7 @@
 
 ## 现有素材
 
-小鲸 Q 版和花嫁蕾姆的横排 PNG 位于[详情分包](../douyin-interact-content/detail/assets/anim/)。每条动作的 JSON 记录 `frames`、`w`、`h`、`fps`、`loop` 与 `source`。图集宽度为 `frames × w`，高度为 `h`，`source` 记录原始视频文件名。Feed 主包只放默认[大鲸鱼待机 WebP](../douyin-interact-content/assets/anim/xiaojing-original/idle.webp)。
+小鲸 Q 版的 114 条和花嫁蕾姆的 75 条桌面版动作均已迁入[详情分包](../douyin-interact-content/detail/assets/anim/)。其中 44 条沿用原 PNG 和逐条 JSON 配置，首批 8 条演出保留逐条 JSON，本轮新增的 137 条演出统一登记在[动作清单](../douyin-interact-content/detail/dy-web-chunks/desktop-shows.js)，每条记录动作 ID、显示名、分类、帧数和原 WebM 文件名。Feed 主包只带角色的[大鲸鱼待机 PNG](../douyin-interact-content/assets/anim/xiaojing-original/idle.png)。
 
 | 宠物 | 原始 WebM 所在位置 |
 | --- | --- |
@@ -14,6 +14,16 @@
 | 花嫁蕾姆 | `output/rem-bridal-final/pet/rem-bridal-animation/` |
 
 上述路径位于桌面插件仓库。小站产物内自带运行资源，可独立导入。 [dsh-pet](https://github.com/zhuba-Ahhh/dsh-pet)
+
+迁移用 `libvpx-vp9` 保留 alpha，缩放前预乘透明度，再以 144 色带透明通道的索引 PNG 打包。演出图集统一为 5 fps、8 列，新增动作每格 256 × 144，首批 8 条每格 288 × 162。图集保留 640 × 360 源构图，按角色原来的裁切基线对齐。点选后才解码，播完释放。
+
+重建时，在隔离的 Python 环境安装 `Pillow==12.1.0` 与 `imagequant==1.1.6`，系统需有带 `libvpx-vp9` 的 FFmpeg。在仓库根目录执行以下命令，指定一个尚未创建的输出目录。
+
+```sh
+OMP_NUM_THREADS=1 python scripts/import-desktop-actions.py --desktop ../dsh-pet --out /tmp/pet-desktop-export
+```
+
+将输出的 `anim/` 内容合入 `douyin-interact-content/detail/assets/anim/`，将 `desktop-shows.js` 放入详情分包的 `dy-web-chunks/`。校验分包压缩体积、透明边缘和动作收尾。
 
 ## 新资源的交付要求
 

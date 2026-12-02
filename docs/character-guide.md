@@ -1,6 +1,6 @@
 # AI 宠物角色设定与动作手册
 
-这份手册用于给立绘、动作视频、逐帧动画和 TTS 提供角色设定。角色外形以 ai-chan-sheets 的三视图、表情、服装和道具为准。小鲸 Q 版沿用现有小站形象，本轮全身立绘直接使用 [03 号鲸鱼女仆原画](character-art/deepseek-original.png)。性格、台词和新增动作是本项目的二创设定，分镜专用道具可单独设计。 [角色图鉴](https://github.com/lmy414/ai-chan-sheets#角色图鉴) · [素材接入规范](assets.md) · [小鲸现有台词](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L228)
+这份手册用于给立绘、动作视频、逐帧动画和 TTS 提供角色设定。角色外形以 ai-chan-sheets 的三视图、表情、服装和道具为准。小鲸 Q 版沿用现有小站形象，本轮全身立绘直接使用 [03 号鲸鱼女仆原画](character-art/deepseek-original.png)。性格、台词和新增动作是本项目的二创设定，分镜专用道具可单独设计。 [角色图鉴](https://github.com/lmy414/ai-chan-sheets#角色图鉴) · [素材接入规范](assets.md) · [小鲸现有台词](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L257)
 
 | 批次 | 角色与设定板编号 |
 | --- | --- |

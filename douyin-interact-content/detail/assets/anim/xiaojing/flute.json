@@ -1,0 +1,14 @@
+{
+  "frames": 50,
+  "w": 288,
+  "h": 162,
+  "columns": 8,
+  "rows": 7,
+  "fps": 5,
+  "loop": false,
+  "source": "吹笛子.webm",
+  "sourceFrame": [
+    640,
+    360
+  ]
+}

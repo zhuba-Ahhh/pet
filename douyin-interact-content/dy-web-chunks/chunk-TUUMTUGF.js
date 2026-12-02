@@ -27,8 +27,10 @@ __export(chunk_TUUMTUGF_exports, {
   DEFAULT_APPEARANCE: () => DEFAULT_APPEARANCE,
   MAX_SCALE: () => MAX_SCALE,
   MIN_SCALE: () => MIN_SCALE,
+  PET_GROUPS: () => PET_GROUPS,
   createPet: () => createPet,
   createWhaleStore: () => createWhaleStore,
+  desktopShow: () => desktopShow,
   drawCapsule: () => drawCapsule,
   drawControl: () => drawControl,
   drawCover: () => drawCover,
@@ -36,6 +38,7 @@ __export(chunk_TUUMTUGF_exports, {
   drawPanelCell: () => drawPanelCell,
   inside: () => inside,
   petDef: () => petDef,
+  petGroup: () => petGroup,
   roundRect2: () => roundRect2
 });
 module.exports = __toCommonJS(chunk_TUUMTUGF_exports);
@@ -103,21 +106,36 @@ function createCloudProgress(snapshot, restore) {
   return { start, changed };
 }
 var DEFAULT_APPEARANCE = "xiaojing-original";
+const PET_GROUPS = [
+  { id: "xiaojing", name: "小鲸", portrait: "xiaojing", appearances: [DEFAULT_APPEARANCE, "xiaojing"] },
+  { id: "rem", name: "花嫁蕾姆", portrait: "rem", appearances: ["rem"] }
+];
+function petGroup(appearance) {
+  return PET_GROUPS.find(group => group.appearances.includes(appearance)) || PET_GROUPS[0];
+}
+function desktopShow(frames, w = 288) {
+  return { frames, w, h: w * 9 / 16, columns: 8, fps: 5, loop: false, speed: 1, fullFrame: true };
+}
 var PETS = [
   {
     id: DEFAULT_APPEARANCE,
     name: "大鲸鱼",
+    thumbnail: "whale.png",
+    video: "detail/assets/video/xiaojing-original.mp4",
     anchor: { x: 107 / 218, y: 380 / 384 },
     heightRatio: 0.78,
     pools: { idle: ["idle"], walk: [], drag: [], clicks: [], pats: [], smalls: [], turns: [], sleeps: [], eats: [] },
     anims: {
-      idle: { src: "assets/anim/xiaojing-original/idle.webp", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: true, speed: 1 }
+      idle: { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: true, speed: 1 }
     }
   },
   {
     id: "xiaojing",
     name: "\u5C0F\u9CB8",
+    thumbnail: "chibi.png",
     anchor: { x: 0.5, y: 454 / 480 },
+    desktopCrop: [181.6, 42.68, 268.8, 304.64],
+    shows: [["eat-a", "吃白饭"], ["eat-b", "吃糖葫芦"], ["flute", "吹笛子"], ["violin", "拉小提琴"], ["pet-cat", "摸猫"], ["maid-dance", "女仆舞"]],
     pools: {
       idle: ["idle"],
       walk: ["walk"],
@@ -130,6 +148,10 @@ var PETS = [
       eats: ["eat-a", "eat-b"]
     },
     anims: {
+      flute: desktopShow(50),
+      violin: desktopShow(50),
+      "pet-cat": desktopShow(50),
+      "maid-dance": desktopShow(50),
       "idle": { frames: 10, w: 423, h: 480, fps: 10, loop: true },
       "walk": { frames: 8, w: 423, h: 480, fps: 12, loop: true },
       "drag": { frames: 6, w: 423, h: 480, fps: 10, loop: true },
@@ -157,7 +179,10 @@ var PETS = [
   {
     id: "rem",
     name: "\u82B1\u5AC1\u857E\u59C6",
+    thumbnail: "rem.png",
     anchor: { x: 0.5, y: 439 / 480 },
+    desktopCrop: [197.7, 34, 243.6, 324],
+    shows: [["eat-a", "吃白饭"], ["eat-b", "吃冰淇淋"], ["serve-tea", "端茶"], ["heart-hands", "比心"], ["blow-bubbles", "吹泡泡"], ["magic-flower", "变出花"]],
     pools: {
       idle: ["idle"],
       walk: ["walk"],
@@ -170,6 +195,10 @@ var PETS = [
       eats: ["eat-a", "eat-b"]
     },
     anims: {
+      "serve-tea": desktopShow(40),
+      "heart-hands": desktopShow(40),
+      "blow-bubbles": desktopShow(40),
+      "magic-flower": desktopShow(40),
       "idle": { frames: 10, w: 360, h: 480, fps: 10, loop: true },
       "walk": { frames: 8, w: 360, h: 480, fps: 12, loop: true },
       "drag": { frames: 6, w: 360, h: 480, fps: 10, loop: true },
@@ -277,6 +306,7 @@ function easeOutBack(p) {
 }
 function createWhaleStore(onRestore) {
   const state = { name: PRESET_NAMES[0], scale: 100, bg: "window", muted: false, character: PETS[0].id };
+  const appearances = new Map();
   let choseAppearance = false;
   let choseBackground = false;
   const cloud = createCloudProgress(
@@ -287,7 +317,8 @@ function createWhaleStore(onRestore) {
         scale: state.scale,
         bg: state.bg,
         muted: state.muted,
-        character: state.character
+        character: state.character,
+        appearances: Object.fromEntries(appearances)
       };
     },
     function(record) {
@@ -296,7 +327,14 @@ function createWhaleStore(onRestore) {
       const scale = Number.isFinite(record.scale) ? clamp(Math.round(record.scale), MIN_SCALE, MAX_SCALE) : state.scale;
       const bg = !choseBackground && ["scene", "plain", "window"].includes(record.bg) ? record.bg : state.bg;
       const muted = record.muted === true;
-      const character = choseAppearance ? state.character : petDef(record.character).id;
+      const restored = petDef(record.character).id;
+      const restoredGroup = petGroup(restored).id;
+      for (const group of PET_GROUPS) {
+        if (appearances.has(group.id)) continue;
+        const saved = group.id === restoredGroup ? restored : record.appearances?.[group.id];
+        if (group.appearances.includes(saved)) appearances.set(group.id, saved);
+      }
+      const character = choseAppearance ? state.character : restored;
       if (name === state.name && scale === state.scale && bg === state.bg && muted === state.muted && character === state.character) {
         return;
       }
@@ -322,10 +360,14 @@ function createWhaleStore(onRestore) {
     },
     setAppearance(id) {
       choseAppearance = true;
+      appearances.set(petGroup(id).id, id);
       if (id !== state.character) {
         state.character = id;
         cloud.changed();
       }
+    },
+    appearanceFor(group) {
+      return appearances.get(group.id) || group.appearances[0];
     },
     setScale(value) {
       const next = clamp(Math.round(value), MIN_SCALE, MAX_SCALE);
@@ -391,6 +433,8 @@ function createPet(store, options) {
   let displayedId = DEFAULT_APPEARANCE;
   let pendingAppearance = null;
   let failedAppearance = null;
+  let showRequest = null;
+  let retainedShow = null;
   let drawnFrame = -1;
   let backdrop = null;
   let shadowGrad = null;
@@ -429,14 +473,6 @@ function createPet(store, options) {
         const timeout = __douyinInteractBridgeWin.setTimeout(() => finish(false), 10000);
         image.onload = () => finish(true);
         image.onerror = () => finish(false);
-        if (anim.src?.endsWith(".webp")) {
-          // 互动 CLI 重新打包时会转成同名 PNG。
-          image.onerror = () => {
-            if (finished) return;
-            image.onerror = () => finish(false);
-            image.src = anim.src.replace(/\.webp$/, ".png");
-          };
-        }
         image.src = anim.src || "detail/assets/anim/" + charId + "/" + slot + ".png";
       }).finally(() => {
         sheetLoads.delete(key);
@@ -487,6 +523,7 @@ function createPet(store, options) {
     if (pendingAppearance !== request) return;
     pendingAppearance = null;
     if (loaded) {
+      if (retainedShow && displayedId !== choice.id) releaseShow();
       displayedId = choice.id;
       if (save) store.setAppearance(choice.id);
       P.dragging = false;
@@ -549,6 +586,7 @@ function createPet(store, options) {
     P.dragging = false;
     applyScale();
     if (modeChanged) {
+      if (P.mode === "feed") releaseShow();
       pendingAppearance = null;
       failedAppearance = null;
       void showAppearance(P.mode === "feed" ? DEFAULT_APPEARANCE : store.state.character);
@@ -571,13 +609,14 @@ function createPet(store, options) {
     P.animName = slot;
     P.animT = 0;
   }
-  function setState(next) {
+  function setState(next, selectedSlot) {
     if (next !== "hiss") P.stable = next;
     P.state = next;
     P.stateT = 0;
     const poolKey = ACTION_POOL[next];
     let slot;
-    if (poolKey === "specials") slot = pick(specials());
+    if (selectedSlot) slot = selectedSlot;
+    else if (poolKey === "specials") slot = pick(specials());
     else if (poolKey) slot = pick(pet().pools[poolKey]);
     P.action = poolKey && slot ? slot : null;
     playAnim(slot || animForState(next));
@@ -759,6 +798,35 @@ function createPet(store, options) {
     setState("idle");
     quiet();
   }
+  function releaseShow() {
+    if (!retainedShow) return;
+    delete sheets[retainedShow.id][retainedShow.slot];
+    retainedShow = null;
+  }
+  async function performShow(slot, stillWanted, beforePlay) {
+    const id = displayedId;
+    const def = pet();
+    if (P.mode !== "detail" || !def.shows?.some(([key]) => key === slot)) return false;
+    const request = {id, slot};
+    showRequest = request;
+    const loaded = await loadSlot(id, slot);
+    if (showRequest !== request) {
+      if (def.anims[slot].fullFrame && showRequest?.slot !== slot) delete sheets[id][slot];
+      return false;
+    }
+    showRequest = null;
+    if (!loaded) return false;
+    if (!stillWanted() || P.mode !== "detail" || id !== displayedId) {
+      if (def.anims[slot].fullFrame) delete sheets[id][slot];
+      return false;
+    }
+    beforePlay();
+    center();
+    if (retainedShow && (retainedShow.id !== id || retainedShow.slot !== slot)) releaseShow();
+    retainedShow = def.anims[slot].fullFrame ? request : null;
+    setState("special", slot);
+    return true;
+  }
   function tap() {
     const now = P.t;
     if (P.lastTapAt >= 0 && now - P.lastTapAt < DOUBLE_TAP) {
@@ -850,7 +918,10 @@ function createPet(store, options) {
     const animReady = !!(anim && sheetOf(P.animName));
     if (anim) P.animT += dt * (anim.speed || MOTION_SPEED);
     if (animReady && P.action) {
-      if (!anim.loop && P.animT >= anim.frames / anim.fps && P.state !== "idle") setState("idle");
+      if (!anim.loop && P.animT >= anim.frames / anim.fps && P.state !== "idle") {
+        if (retainedShow?.slot === P.action) releaseShow();
+        setState("idle");
+      }
     } else if (P.state === "hiss" && P.stateT >= HISS_TIME) {
       setState(P.stable === "hiss" || P.stable === "sleep" ? "idle" : P.stable);
     } else if (P.state === "happy" && P.stateT >= HAPPY_TIME) {
@@ -1157,7 +1228,14 @@ function createPet(store, options) {
       const raw = Math.floor(P.animT * anim.fps);
       const idx = anim.loop ? raw % anim.frames : Math.min(anim.frames - 1, raw);
       const columns = anim.columns || anim.frames;
-      ctx.drawImage(sheet, idx % columns * anim.w, Math.floor(idx / columns) * anim.h, anim.w, anim.h, s.left, s.top, s.w, s.h);
+      let target = s;
+      if (anim.fullFrame) {
+        const [x, y, w, h] = pet().desktopCrop;
+        const sx = s.w / w;
+        const sy = s.h / h;
+        target = {left: s.left - x * sx, top: s.top - y * sy, w: 640 * sx, h: 360 * sy};
+      }
+      ctx.drawImage(sheet, idx % columns * anim.w, Math.floor(idx / columns) * anim.h, anim.w, anim.h, target.left, target.top, target.w, target.h);
       drawnFrame = idx;
     } else {
       drawFallback(ctx, s.left, s.top, s.w, s.h);
@@ -1339,6 +1417,7 @@ function createPet(store, options) {
     walkTo,
     hiss,
     headpat,
+    performShow,
     center,
     applyScale,
     beginDrag,
@@ -1438,6 +1517,7 @@ function drawIcon(ctx, name, x, y, size, color = "#324C60") {
   }
   switch (name) {
     case "right": line(-2, -5, 3, 0, -2, 5); break;
+    case "left": line(2, -5, -3, 0, 2, 5); break;
     case "down": line(-4, -2, 0, 2, 4, -2); break;
     case "close": line(-6, -6, 6, 6); line(6, -6, -6, 6); break;
     case "check": line(-6, 0, -2, 4, 6, -4); break;
@@ -1511,7 +1591,16 @@ function drawPanelCell(ctx, app, rect, label, value, active) {
   ctx.textBaseline = "middle";
   ctx.fillStyle = active ? "#fff" : COLORS.ink;
   ctx.font = (hasValue ? "28px " : "31px ") + app.font;
-  ctx.fillText(label, cx, hasValue ? rect.top + h * 0.36 : rect.top + h / 2);
+  const maxWidth = w - 16;
+  if (!hasValue && ctx.measureText(label).width > maxWidth) {
+    const chars = Array.from(label);
+    const split = Math.ceil(chars.length / 2);
+    ctx.font = "27px " + app.font;
+    ctx.fillText(chars.slice(0, split).join(""), cx, rect.top + h * 0.33, maxWidth);
+    ctx.fillText(chars.slice(split).join(""), cx, rect.top + h * 0.67, maxWidth);
+  } else {
+    ctx.fillText(label, cx, hasValue ? rect.top + h * 0.36 : rect.top + h / 2, maxWidth);
+  }
   if (hasValue) {
     ctx.fillStyle = active ? "rgba(255,255,255,0.88)" : COLORS.inkSoft;
     ctx.font = "24px " + app.font;
