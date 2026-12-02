@@ -1,0 +1,14 @@
+{
+  "image": "idle-spritesheet.png",
+  "frames": 48,
+  "w": 360,
+  "h": 640,
+  "columns": 8,
+  "rows": 6,
+  "order": "row-major",
+  "start_index": 0,
+  "fps": 12,
+  "loop": true,
+  "transparent": true,
+  "alpha": "straight"
+}

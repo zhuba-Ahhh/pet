@@ -57,7 +57,6 @@ function createScene() {
     const bottom = safe.bottom - CTA_GAP;
     return { left: cx - CTA_W / 2, right: cx + CTA_W / 2, top: bottom - CTA_H, bottom };
   }
-  // 名称与换人入口共用胶囊，绘制和点击使用同一矩形。
   function nameTagRect() {
     const box2 = app2.box;
     const left = box2.left + 4;
@@ -82,24 +81,16 @@ function createScene() {
   function pointer(type, point) {
     if (!app2.box) return;
     if (type === "pointerdown") {
-      pressed = "";
-      if ((0, import_chunk_TUUMTUGF.inside)(nameTagRect(), point)) {
-        pressed = "switch";
-      } else if ((0, import_chunk_TUUMTUGF.inside)(ctaRect(), point)) {
-        pressed = "cta";
-      } else if (app2.pet.hit(point)) {
-        app2.pet.tap();
-      } else {
-        app2.pet.walkTo(point.x);
-      }
+      if ((0, import_chunk_TUUMTUGF.inside)(ctaRect(), point)) pressed = "cta";
+      else if (app2.pet.appearanceError && (0, import_chunk_TUUMTUGF.inside)(stageRect(), point)) pressed = "retry";
     } else if (type === "pointerup" || type === "pointercancel") {
       if (pressed) {
         const target = pressed;
-        const rect = target === "switch" ? nameTagRect() : ctaRect();
+        const rect = target === "retry" ? stageRect() : ctaRect();
         const hit = type === "pointerup" && (0, import_chunk_TUUMTUGF.inside)(rect, point);
         pressed = "";
         if (hit) {
-          if (target === "switch") app2.changeCharacter();
+          if (target === "retry") app2.pet.retryAppearance();
           else {
             app2.vibrate();
             app2.enterDetail();
@@ -125,7 +116,7 @@ function createScene() {
       app2.pet.update(dt);
       return true;
     },
-    // Feed 只接 pointerdown / pointerup：拖拽和长按在这里一律不响应，玩家上下滑是翻下一条
+    // Feed 自动展示，点击只用于进入详情或重试资源。
     onPointer(type, point) {
       pointer(type, point);
     },
@@ -135,8 +126,11 @@ function createScene() {
       app2.applyDesignTransform(ctx2);
       const box2 = app2.box;
       if (box2) {
-        (0, import_chunk_TUUMTUGF.drawSwitchCapsule)(ctx2, app2, nameTagRect(), app2.whale.pet.name, pressed === "switch");
-        (0, import_chunk_TUUMTUGF.drawCapsule)(ctx2, app2, app2.pet.hintText(), (box2.left + box2.right) / 2, box2.top + 128, app2.pet.hintAlpha());
+        const tag = nameTagRect();
+        (0, import_chunk_TUUMTUGF.drawCapsule)(ctx2, app2, "大鲸鱼", (tag.left + tag.right) / 2, (tag.top + tag.bottom) / 2, 1);
+        if (app2.pet.appearanceError) {
+          (0, import_chunk_TUUMTUGF.drawCapsule)(ctx2, app2, "大鲸鱼加载失败，点击重试", (box2.left + box2.right) / 2, box2.top + 168, 1);
+        }
         (0, import_chunk_TUUMTUGF.drawPrimaryButton)(ctx2, app2, ctaRect(), "\u8FDB\u53BB\u73A9", pressed === "cta");
       }
     },
@@ -214,7 +208,10 @@ function layoutBox() {
     return !best || (r.right - r.left) * (r.bottom - r.top) > (best.right - best.left) * (best.bottom - best.top) ? r : best;
   }, null);
 }
-var whale = (0, import_chunk_TUUMTUGF.createWhaleStore)(invalidate);
+var whale = (0, import_chunk_TUUMTUGF.createWhaleStore)(function() {
+  app.pet.restoreAppearance();
+  invalidate();
+});
 var lastVibrateAt = 0;
 var app = {
   title: TITLE,
@@ -258,14 +255,6 @@ var app = {
     lastVibrateAt = now;
     __douyinInteractBridgeWin.dy.vibrateShort({});
   },
-  // Feed 和详情页共用换人流程，角色选择由存档同步。
-  changeCharacter() {
-    const next = whale.cycleCharacter();
-    app.pet.applyScale();
-    app.pet.say(next.name + "\uFF0C\u6765\u5566\u3002", 1.6);
-    app.vibrate();
-    invalidate();
-  },
   // 自绘详情入口：Feed 的主按钮点下去请求切到详情页（工程配置里开了自绘入口）
   enterDetail() {
     __douyinInteractBridgeWin.dy.enterDetail();
@@ -283,18 +272,9 @@ var wanted = "";
 var switching = null;
 var loadFailed = false;
 var readyCalled = false;
-var detailPreloaded = false;
 var paused = true;
 var last = 0;
 var frameId = null;
-function prefetchDetailIfFeed() {
-  if (detailPreloaded || paused || activeName !== "feed" || wanted !== "feed") return;
-  detailPreloaded = true;
-  loadDetailModule().catch(function(err) {
-    detailPreloaded = false;
-    __douyinInteractBridgeWin.console.warn("[scene] \u8BE6\u60C5\u5206\u5305\u9884\u52A0\u8F7D\u5931\u8D25", err);
-  });
-}
 function render() {
   if (paused) return;
   if (active) {
@@ -316,11 +296,11 @@ function render() {
 }
 function markReady() {
   if (readyCalled || paused || !active || activeName !== wanted || !box) return;
+  if (app.pet.drawnFrame < 0 && !app.pet.appearanceError) return;
   readyCalled = true;
   ready();
   (0, __douyinInteractBridgeWin.setTimeout)(function() {
     void whale.start();
-    prefetchDetailIfFeed();
     loadFont().catch(function(err) {
       __douyinInteractBridgeWin.console.warn("[font] \u4E2D\u6587\u5B57\u4F53\u52A0\u8F7D\u5931\u8D25", err);
     });
@@ -434,7 +414,6 @@ __douyinInteractBridgeWin.dy.onLifecycleChange(function(state) {
   }
   if (state.type === "show") void whale.start();
   switchScene((_b = state.scene) != null ? _b : "feed");
-  if (readyCalled && state.type === "show") (0, __douyinInteractBridgeWin.setTimeout)(prefetchDetailIfFeed, 0);
   invalidate();
 });
 __douyinInteractBridgeWin.window.__gameApp = {
@@ -446,6 +425,14 @@ __douyinInteractBridgeWin.window.__gameApp = {
   },
   get ready() {
     return readyCalled;
+  },
+  get visual() {
+    return {
+      appearance: app.pet.appearance,
+      loading: app.pet.appearanceLoading,
+      error: app.pet.appearanceError,
+      frame: app.pet.drawnFrame
+    };
   },
   whale
 };

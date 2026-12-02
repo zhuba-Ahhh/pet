@@ -2,9 +2,11 @@
 
 角色性格、外形锚点、台词和动作分镜见[角色与动作手册](character-guide.md)。
 
+角色比例、生成动作和编码交付见 [WebP 动作图集流程](webp-spritesheet.md)。
+
 ## 现有素材
 
-小站包的 [assets/anim/](../douyin-interact-content/assets/anim/) 存放小鲸和花嫁蕾姆的运行图集。每个动作包含一张横排 PNG 和一份 JSON。现有 JSON 记录 `frames`、`w`、`h`、`fps`、`loop` 与 `source`。图集宽度为 `frames × w`，高度为 `h`，`source` 记录原始视频文件名。
+小鲸 Q 版和花嫁蕾姆的横排 PNG 位于[详情分包](../douyin-interact-content/detail/assets/anim/)。每条动作的 JSON 记录 `frames`、`w`、`h`、`fps`、`loop` 与 `source`。图集宽度为 `frames × w`，高度为 `h`，`source` 记录原始视频文件名。Feed 主包只放默认[大鲸鱼待机 WebP](../douyin-interact-content/assets/anim/xiaojing-original/idle.webp)。
 
 | 宠物 | 原始 WebM 所在位置 |
 | --- | --- |
@@ -17,9 +19,9 @@
 
 | 资源 | 接入时需要的信息 | 检查项 |
 | --- | --- | --- |
-| 形象参考与缩略图 | 角色、形象、参考来源，三种形象共用的身份特征 | 小尺寸下仍可认出同一角色，脚底和点击区域按同一显示基线对齐 |
+| 形象参考与缩略图 | 角色、形象、参考来源，Q 版与真人写实版共用的身份特征 | 小尺寸下仍可认出同一角色，脚底和点击区域按同一显示基线对齐 |
 | 逐帧 PNG | 有序的透明 PNG、帧率、是否循环 | 各帧画布与锚点一致，检查缺帧及循环首尾衔接 |
-| 雪碧图 | PNG、帧尺寸、帧数、排布、帧率、是否循环 | 首版沿用现有横排布局，核对每帧尺寸及图集边界 |
+| 雪碧图 | 透明 WebP 或 PNG、帧尺寸、帧数、列数、帧率、是否循环和脚底锚点 | 核对每帧尺寸及图集边界。新图集按行排列，旧横排图集使用原取帧配置 |
 | 动作视频 | MP4、时长、首帧图、动作 ID、背景和原声信息 | 首轮用 H.264、`yuv420p` 做兼容性基线，实机验证解码和回到待机。需透明展示的动作先验证合成能力，可使用透明 PNG 动画 |
 | 台词与 TTS | 角色、事件、台词 ID、字幕文本、音色和语音文件 | 文本与语音一一对应，检查静音、打断与字幕回落 |
 | BGM | 音频文件、循环方式、使用场景和来源 | 循环点衔接自然，配音可听清，退出和切后台后能停止或暂停 |
@@ -35,6 +37,7 @@
 
 ## 来源与授权
 
-- **AI-Fanworks** 的主系列有 9 个 AI 角色的 Q 版、少女版设定图和提示词。少女版可作为写实版的设计参考。主系列改编图像采用 CC BY-NC-SA 4.0。入库时记录作者、原作链接和适用许可，遵循非商业与相同方式共享条款。提示词与其他作者目录各有授权说明，按作品核对。 [主系列授权](https://github.com/ApprenTice-Von/AI-Fanworks/tree/main/ApprenTice/AI-Girls-and-Chibis#授权说明) · [作者说明](https://github.com/ApprenTice-Von/AI-Fanworks/tree/main/ApprenTice#授权说明)
+- **ai-chan-sheets** 是新角色外形、三视图、表情、服装与道具的首要参考。本地放在 `pet` 的父目录，与 `pet` 同级。图鉴有 19 个条目、20 套主设定板，另有 Grok 变体。按编号查看 `设定图/` 内的预览、分区图及原像素切片，用 `参考原图/` 核对原可见细节。侧背面、表情或遮挡处可能含作者推定。 [图鉴](https://github.com/lmy414/ai-chan-sheets#角色图鉴)
+- **授权随条目核对**。图集补全部分采用 CC BY-NC-SA 4.0，原作许可单独记录。12 系列冬装、13 号 GPT Q 版、14 号 DeepSeek 工作服等原作者或授权待确认。首版 GPT Q 版从 02 号白龙娘设定衍生。AI-Fanworks 保留为作画流程和提示词的辅助资料。 [图集授权记录](https://github.com/lmy414/ai-chan-sheets/blob/main/版权与授权.md) · [AI-Fanworks 提示词说明](https://github.com/ApprenTice-Von/AI-Fanworks/tree/main/ApprenTice#授权说明)
 - **现有小鲸**源自动画项目 PC2005-cloud/dsh-pet。原型「溟月」出自 B 站 @上善无形，女仆鲸鱼娘由 @ZipZipPipe 设计，按 CC BY-NC-SA 4.0 使用。 [原始项目](https://github.com/PC2005-cloud/dsh-pet#许可) · [@上善无形](https://space.bilibili.com/4456176) · [@ZipZipPipe](https://space.bilibili.com/4168597)
 - **Noto Sans SC** 字体许可随包提供。 [OFL-NotoSansSC.txt](../douyin-interact-content/fonts/OFL-NotoSansSC.txt)

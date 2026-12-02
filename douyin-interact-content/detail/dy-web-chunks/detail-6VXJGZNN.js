@@ -34,13 +34,16 @@ var PANEL_PAD = 16;
 var LONG_PRESS = 0.62;
 var DRAG_SLOP = 22;
 var PANEL_BOTTOM_GAP = 16;
-var SWITCH_W = 150;
-var SWITCH_H = 68;
-var SWITCH_GAP = 20;
+var CHOICES = [
+  { id: import_chunk_TUUMTUGF.DEFAULT_APPEARANCE, label: "大鲸鱼" },
+  { id: "xiaojing", label: "Q 版" },
+  { id: "rem", label: "花嫁蕾姆" }
+];
+var PICKER_HEIGHT = 88;
 function createScene() {
   let app = null;
   let press = null;
-  let switchPress = false;
+  let switchPress = "";
   function boxRect() {
     return app.box || { left: 56, top: 196, right: app.W * 0.8, bottom: app.H * 0.75 };
   }
@@ -63,31 +66,32 @@ function createScene() {
   function headerY() {
     return boxRect().top + 100;
   }
-  function switchRect() {
+  function choices() {
     const box = boxRect();
-    const y = headerY();
-    return {
-      left: box.left,
-      top: y - SWITCH_H / 2,
-      right: box.left + SWITCH_W,
-      bottom: y + SWITCH_H / 2
-    };
+    const w = (box.right - box.left - (CHOICES.length - 1) * GAP) / CHOICES.length;
+    const top = headerY() - PICKER_HEIGHT / 2;
+    return CHOICES.map((choice, i) => {
+      const left = box.left + i * (w + GAP);
+      return { ...choice, rect: { left, top, right: left + w, bottom: top + PICKER_HEIGHT } };
+    });
   }
-  function switchHitRect() {
-    const rect = switchRect();
-    const pad = Math.max(0, (88 - (rect.bottom - rect.top)) / 2);
-    return { left: rect.left, top: rect.top - pad, right: rect.right, bottom: rect.bottom + pad };
-  }
-  function hintRange() {
+  function loadingRect() {
     const box = boxRect();
-    return {
-      left: box.left + SWITCH_W + SWITCH_GAP,
-      right: box.right - PANEL_PAD - 76
-    };
+    const stage = stageRect();
+    return { left: box.left, top: headerY() + 112, right: box.right, bottom: stage.bottom };
   }
-  function hintCenterX() {
-    const range = hintRange();
-    return (range.left + Math.max(range.left + 60, range.right)) / 2;
+  function drawAppearanceStatus(ctx) {
+    const loading = app.pet.appearanceLoading;
+    const error = app.pet.appearanceError;
+    if (!loading && !error) return;
+    const rect = loadingRect();
+    if (rect.bottom <= rect.top) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(241,247,255,0.62)";
+    ctx.fillRect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
+    const label = error ? "加载失败，点击重试" : "正在加载 " + import_chunk_TUUMTUGF.petDef(loading).name + "…";
+    (0, import_chunk_TUUMTUGF.drawCapsule)(ctx, app, label, (rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2, 1, rect.right - rect.left - 28);
+    ctx.restore();
   }
   function layout() {
     const box = boxRect();
@@ -151,9 +155,18 @@ function createScene() {
   function pointer(type, point) {
     if (!app.box) return;
     if (type === "pointerdown") {
-      if ((0, import_chunk_TUUMTUGF.inside)(switchHitRect(), point)) {
-        switchPress = true;
+      switchPress = "";
+      const choice = choices().find((entry) => (0, import_chunk_TUUMTUGF.inside)(entry.rect, point));
+      if (choice) {
+        press = null;
+        app.pet.endDrag();
+        switchPress = choice.id;
         app.invalidate();
+        return;
+      }
+      if (app.pet.appearanceLoading) return;
+      if (app.pet.appearanceError && (0, import_chunk_TUUMTUGF.inside)(loadingRect(), point)) {
+        switchPress = "retry";
         return;
       }
       const panel = layout();
@@ -190,9 +203,19 @@ function createScene() {
     }
     if (type === "pointerup" || type === "pointercancel") {
       if (switchPress) {
-        switchPress = false;
-        const onSwitch = type === "pointerup" && (0, import_chunk_TUUMTUGF.inside)(switchRect(), point);
-        if (onSwitch) app.changeCharacter();
+        const target = switchPress;
+        switchPress = "";
+        if (type === "pointerup") {
+          if (target === "retry" && (0, import_chunk_TUUMTUGF.inside)(loadingRect(), point)) {
+            app.pet.retryAppearance();
+          } else {
+            const choice = choices().find((entry) => entry.id === target);
+            if (choice && (0, import_chunk_TUUMTUGF.inside)(choice.rect, point)) {
+              app.pet.selectAppearance(choice.id);
+              app.vibrate();
+            }
+          }
+        }
         app.invalidate();
         return;
       }
@@ -213,7 +236,7 @@ function createScene() {
     },
     unmount() {
       press = null;
-      switchPress = false;
+      switchPress = "";
       app == null ? void 0 : app.pet.endDrag();
     },
     onLayout() {
@@ -236,27 +259,30 @@ function createScene() {
       app.pet.render(ctx, app);
       app.applyDesignTransform(ctx);
       const panel = layout();
-      const hintY = headerY();
+      const hintY = headerY() + 82;
       (0, import_chunk_TUUMTUGF.drawPanelTray)(ctx, panel.panel);
       for (let i = 0; i < panel.buttons.length; i++) {
         const b = panel.buttons[i];
         (0, import_chunk_TUUMTUGF.drawPanelCell)(ctx, app, b.rect, b.label, b.value, b.active);
       }
-      (0, import_chunk_TUUMTUGF.drawSwitchCapsule)(ctx, app, switchRect(), "\u6362\u4EBA", switchPress);
+      for (const choice of choices()) {
+        (0, import_chunk_TUUMTUGF.drawPanelCell)(ctx, app, choice.rect, choice.label, "", app.pet.appearance === choice.id || switchPress === choice.id);
+      }
       (0, import_chunk_TUUMTUGF.drawCapsule)(
         ctx,
         app,
         app.pet.hintText(),
-        hintCenterX(),
+        (panel.box.left + panel.box.right) / 2,
         hintY,
         app.pet.hintAlpha(),
-        Math.max(120, hintRange().right - hintRange().left)
+        Math.max(120, panel.box.right - panel.box.left - 168)
       );
       (0, import_chunk_TUUMTUGF.drawScaleLabel)(ctx, app, app.whale.state.scale + "%", panel.box.right - PANEL_PAD - 4, hintY);
+      drawAppearanceStatus(ctx);
     },
     cancelPress() {
       press = null;
-      switchPress = false;
+      switchPress = "";
       app == null ? void 0 : app.pet.endDrag();
     }
   };

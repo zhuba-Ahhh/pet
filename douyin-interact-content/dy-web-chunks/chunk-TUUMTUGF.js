@@ -24,6 +24,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // chunk-TUUMTUGF.js
 var chunk_TUUMTUGF_exports = {};
 __export(chunk_TUUMTUGF_exports, {
+  DEFAULT_APPEARANCE: () => DEFAULT_APPEARANCE,
   MAX_SCALE: () => MAX_SCALE,
   MIN_SCALE: () => MIN_SCALE,
   createPet: () => createPet,
@@ -33,8 +34,8 @@ __export(chunk_TUUMTUGF_exports, {
   drawPanelTray: () => drawPanelTray,
   drawPrimaryButton: () => drawPrimaryButton,
   drawScaleLabel: () => drawScaleLabel,
-  drawSwitchCapsule: () => drawSwitchCapsule,
-  inside: () => inside
+  inside: () => inside,
+  petDef: () => petDef
 });
 module.exports = __toCommonJS(chunk_TUUMTUGF_exports);
 function createCloudProgress(snapshot, restore) {
@@ -100,10 +101,22 @@ function createCloudProgress(snapshot, restore) {
   }
   return { start, changed };
 }
+var DEFAULT_APPEARANCE = "xiaojing-original";
 var PETS = [
+  {
+    id: DEFAULT_APPEARANCE,
+    name: "大鲸鱼",
+    anchor: { x: 107 / 218, y: 380 / 384 },
+    heightRatio: 0.78,
+    pools: { idle: ["idle"], walk: [], drag: [], clicks: [], pats: [], smalls: [], turns: [], sleeps: [], eats: [] },
+    anims: {
+      idle: { src: "assets/anim/xiaojing-original/idle.webp", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: true, speed: 1 }
+    }
+  },
   {
     id: "xiaojing",
     name: "\u5C0F\u9CB8",
+    anchor: { x: 0.5, y: 454 / 480 },
     pools: {
       idle: ["idle"],
       walk: ["walk"],
@@ -143,6 +156,7 @@ var PETS = [
   {
     id: "rem",
     name: "\u82B1\u5AC1\u857E\u59C6",
+    anchor: { x: 0.5, y: 439 / 480 },
     pools: {
       idle: ["idle"],
       walk: ["walk"],
@@ -180,7 +194,6 @@ var PETS = [
     }
   }
 ];
-var PET_IDS = PETS.map((pet) => pet.id);
 function petDef(id) {
   for (let i = 0; i < PETS.length; i++) {
     if (PETS[i].id === id) return PETS[i];
@@ -263,6 +276,7 @@ function easeOutBack(p) {
 }
 function createWhaleStore(onRestore) {
   const state = { name: PRESET_NAMES[0], scale: 100, bg: "scene", muted: false, character: PETS[0].id };
+  let choseAppearance = false;
   const cloud = createCloudProgress(
     function() {
       return {
@@ -280,7 +294,7 @@ function createWhaleStore(onRestore) {
       const scale = Number.isFinite(record.scale) ? clamp(Math.round(record.scale), MIN_SCALE, MAX_SCALE) : state.scale;
       const bg = record.bg === "plain" ? "plain" : "scene";
       const muted = record.muted === true;
-      const character = petDef(record.character).id;
+      const character = choseAppearance ? state.character : petDef(record.character).id;
       if (name === state.name && scale === state.scale && bg === state.bg && muted === state.muted && character === state.character) {
         return;
       }
@@ -304,16 +318,12 @@ function createWhaleStore(onRestore) {
       cloud.changed();
       return state.name;
     },
-    // 换人：切到下一个人物，存档一起改，Feed / 详情都跟着换
-    cycleCharacter() {
-      let i = PETS.findIndex(function(p) {
-        return p.id === state.character;
-      });
-      if (i < 0) i = 0;
-      const next = PETS[(i + 1) % PETS.length];
-      state.character = next.id;
-      cloud.changed();
-      return next;
+    setAppearance(id) {
+      choseAppearance = true;
+      if (id !== state.character) {
+        state.character = id;
+        cloud.changed();
+      }
     },
     setScale(value) {
       const next = clamp(Math.round(value), MIN_SCALE, MAX_SCALE);
@@ -374,13 +384,17 @@ function createPet(store, options) {
   const ACTION_POOL = { hiss: "clicks", happy: "pats", special: "specials" };
   const stage = { left: 0, top: 0, right: 720, bottom: 1560, w: 720, h: 1560 };
   const sheets = {};
-  let loadedChar = "";
+  const sheetLoads = new Map();
+  let displayedId = DEFAULT_APPEARANCE;
+  let pendingAppearance = null;
+  let failedAppearance = null;
+  let drawnFrame = -1;
   let backdrop = null;
   let shadowGrad = null;
   let lastSound = 0;
   let ac = null;
   function pet() {
-    return petDef(store.state.character);
+    return petDef(displayedId);
   }
   function animOf(slot) {
     const def = pet();
@@ -392,19 +406,42 @@ function createPet(store, options) {
   }
   function loadSlot(charId, slot) {
     const def = petDef(charId);
-    if (!def.anims[slot]) return;
+    const anim = def.anims[slot];
+    if (!anim) return Promise.resolve(false);
     const bucket = sheets[charId] || (sheets[charId] = {});
-    if (slot in bucket) return;
-    bucket[slot] = null;
-    const image = new __douyinInteractBridgeWin.Image();
-    image.onload = function() {
-      bucket[slot] = image;
-      if (onAsset) onAsset();
-    };
-    image.onerror = function() {
-      __douyinInteractBridgeWin.console.warn("[pet] \u52A8\u4F5C\u5E27\u8BFB\u53D6\u5931\u8D25", charId + "/" + slot);
-    };
-    image.src = "assets/anim/" + charId + "/" + slot + ".png";
+    if (bucket[slot]) return Promise.resolve(true);
+    const key = charId + "/" + slot;
+    if (!sheetLoads.has(key)) {
+      const loading = new Promise((resolve) => {
+        const image = new __douyinInteractBridgeWin.Image();
+        let finished = false;
+        const finish = (loaded) => {
+          if (finished) return;
+          finished = true;
+          __douyinInteractBridgeWin.clearTimeout(timeout);
+          if (loaded) bucket[slot] = image;
+          else __douyinInteractBridgeWin.console.warn("[pet] 动作帧读取失败", key);
+          resolve(loaded);
+        };
+        const timeout = __douyinInteractBridgeWin.setTimeout(() => finish(false), 10000);
+        image.onload = () => finish(true);
+        image.onerror = () => finish(false);
+        if (anim.src?.endsWith(".webp")) {
+          // 互动 CLI 重新打包时会转成同名 PNG。
+          image.onerror = () => {
+            if (finished) return;
+            image.onerror = () => finish(false);
+            image.src = anim.src.replace(/\.webp$/, ".png");
+          };
+        }
+        image.src = anim.src || "detail/assets/anim/" + charId + "/" + slot + ".png";
+      }).finally(() => {
+        sheetLoads.delete(key);
+        if (onAsset) onAsset();
+      });
+      sheetLoads.set(key, loading);
+    }
+    return sheetLoads.get(key);
   }
   function loadCharacter(charId) {
     const pools = petDef(charId).pools;
@@ -414,12 +451,61 @@ function createPet(store, options) {
     const rest = [].concat(pools.smalls, pools.turns, pools.eats, pools.sleeps);
     let i = 0;
     function next() {
-      if (i >= rest.length) return;
+      if (i >= rest.length || displayedId !== charId || P.mode !== "detail") return;
       loadSlot(charId, rest[i]);
       i += 1;
       (0, __douyinInteractBridgeWin.setTimeout)(next, 140);
     }
-    (0, __douyinInteractBridgeWin.setTimeout)(next, 400);
+    if (rest.length) (0, __douyinInteractBridgeWin.setTimeout)(next, 400);
+  }
+  async function showAppearance(id, save = false) {
+    const choice = petDef(id);
+    if (pendingAppearance?.id === choice.id && (!save || pendingAppearance.save)) return;
+    if (choice.id === displayedId && sheetOf(choice.pools.idle[0])) {
+      pendingAppearance = null;
+      failedAppearance = null;
+      if (save) store.setAppearance(choice.id);
+      if (P.mode === "detail") loadCharacter(choice.id);
+      if (onAsset) onAsset();
+      return;
+    }
+    const request = { id: choice.id, save };
+    const start = __douyinInteractBridgeWin.performance.now();
+    pendingAppearance = request;
+    failedAppearance = null;
+    if (onAsset) onAsset();
+    const loaded = await loadSlot(choice.id, choice.pools.idle[0]);
+    if (pendingAppearance !== request) return;
+    if (save) {
+      // 短暂保留蒙层，让快速解码也有明确的切换反馈。
+      const remaining = 220 - (__douyinInteractBridgeWin.performance.now() - start);
+      if (remaining > 0) await new Promise((resolve) => __douyinInteractBridgeWin.setTimeout(resolve, remaining));
+    }
+    if (pendingAppearance !== request) return;
+    pendingAppearance = null;
+    if (loaded) {
+      displayedId = choice.id;
+      if (save) store.setAppearance(choice.id);
+      P.dragging = false;
+      P.walkTo = null;
+      P.vy = 0;
+      P.bubble = null;
+      P.nextSay = null;
+      P.marks.length = 0;
+      P.animName = "";
+      applyScale();
+      setState("idle");
+      if (P.mode === "detail") loadCharacter(choice.id);
+    } else {
+      failedAppearance = request;
+    }
+    if (onAsset) onAsset();
+  }
+  function restoreAppearance() {
+    applyScale();
+    if (P.mode === "detail" && !pendingAppearance?.save && !failedAppearance?.save) {
+      void showAppearance(store.state.character);
+    }
   }
   function charAspect() {
     const idle = animOf(pet().pools.idle[0]);
@@ -428,7 +514,7 @@ function createPet(store, options) {
   }
   function size() {
     const aspect = charAspect();
-    const baseH = Math.min(stage.h * 0.62, stage.w * 0.9 / aspect, 780);
+    const baseH = Math.min(stage.h * (pet().heightRatio || 0.62), stage.w * 0.9 / aspect, 780);
     const h = Math.min(baseH * store.state.scale / 100, stage.w * 0.94 / aspect, stage.h * 0.86);
     return { h, w: h * aspect };
   }
@@ -459,7 +545,12 @@ function createPet(store, options) {
     P.hasStage = true;
     P.dragging = false;
     applyScale();
-    if (modeChanged) P.hintT = P.mode === "feed" ? 7 : 8;
+    if (modeChanged) {
+      P.hintT = P.mode === "feed" ? 0 : 8;
+      pendingAppearance = null;
+      failedAppearance = null;
+      void showAppearance(P.mode === "feed" ? DEFAULT_APPEARANCE : store.state.character);
+    }
   }
   function specials() {
     const pools = pet().pools;
@@ -486,9 +577,8 @@ function createPet(store, options) {
     let slot;
     if (poolKey === "specials") slot = pick(specials());
     else if (poolKey) slot = pick(pet().pools[poolKey]);
-    if (!slot) slot = animForState(next);
     P.action = poolKey && slot ? slot : null;
-    playAnim(slot);
+    playAnim(slot || animForState(next));
   }
   function quiet() {
     P.quietT = 0;
@@ -644,7 +734,7 @@ function createPet(store, options) {
     quiet();
   }
   function walkTo(x) {
-    if (P.dragging) return;
+    if (P.dragging || pet().pools.walk.length === 0) return;
     const target = clampX(x);
     if (Math.abs(target - P.x) < 12) return;
     P.walkTo = target;
@@ -711,8 +801,8 @@ function createPet(store, options) {
   }
   function hit(point) {
     if (!P.hasStage) return false;
-    const s = size();
-    return Math.abs(point.x - P.x) <= s.w / 2 && Math.abs(point.y - P.y) <= s.h / 2;
+    const rect = characterRect();
+    return point.x >= rect.left && point.x <= rect.left + rect.w && point.y >= rect.top && point.y <= rect.top + rect.h;
   }
   function landing() {
     if (P.vy > 380) {
@@ -726,6 +816,10 @@ function createPet(store, options) {
   }
   function idleTick() {
     if (P.quietT < 4 || P.dragging || P.state !== "idle") return;
+    if (displayedId === DEFAULT_APPEARANCE) {
+      say(pick(LINES.idle), 3);
+      return;
+    }
     if (P.quietT > 50 && Math.random() < 0.5) {
       setState("sleep");
       say("\u2026\u2026", 2.4);
@@ -750,24 +844,11 @@ function createPet(store, options) {
     P.t += dt;
     P.stateT += motionDt;
     P.quietT += dt;
-    if (loadedChar !== store.state.character) {
-      loadedChar = store.state.character;
-      loadCharacter(loadedChar);
-      P.dragging = false;
-      P.walkTo = null;
-      P.animName = "";
-      P.y = groundY();
-      applyScale();
-      setState("idle");
-    }
     const anim = animOf(P.animName);
     const animReady = !!(anim && sheetOf(P.animName));
-    if (anim) P.animT += motionDt;
-    if (animReady) {
-      if (!anim.loop && P.animT >= anim.frames / anim.fps) {
-        if (P.state === "jump") setState("land");
-        else if (P.state !== "idle") setState("idle");
-      }
+    if (anim) P.animT += dt * (anim.speed || MOTION_SPEED);
+    if (animReady && P.action) {
+      if (!anim.loop && P.animT >= anim.frames / anim.fps && P.state !== "idle") setState("idle");
     } else if (P.state === "hiss" && P.stateT >= HISS_TIME) {
       setState(P.stable === "hiss" || P.stable === "sleep" ? "idle" : P.stable);
     } else if (P.state === "happy" && P.stateT >= HAPPY_TIME) {
@@ -961,7 +1042,7 @@ function createPet(store, options) {
     }
     ctx.save();
     ctx.globalAlpha = opacity;
-    ctx.translate(P.x, gy + s.h * 0.474);
+    ctx.translate(P.x, gy + s.h / 2);
     ctx.scale(w / 2 * (1 - 0.18 * k), h / 2 * (1 - 0.18 * k));
     ctx.fillStyle = shadowGrad;
     ctx.beginPath();
@@ -1054,16 +1135,20 @@ function createPet(store, options) {
     ctx.fill();
     ctx.restore();
   }
-  function drawCharacter(ctx) {
+  function characterRect() {
     const s = size();
-    const left = P.x - s.w / 2;
-    const top = P.y - s.h / 2;
+    const anchor = pet().anchor;
+    return { ...s, left: P.x - s.w * anchor.x, top: P.y + s.h / 2 - s.h * anchor.y };
+  }
+  function drawCharacter(ctx) {
+    const s = characterRect();
     const idleSlot = pet().pools.idle[0];
-    const anim = animOf(P.animName) || animOf(idleSlot);
-    const sheet = sheetOf(P.animName) || sheetOf(idleSlot);
+    const slot = sheetOf(P.animName) ? P.animName : idleSlot;
+    const anim = animOf(slot);
+    const sheet = sheetOf(slot);
     const m = sheet && P.state !== "land" && P.state !== "drag" ? identityMotion() : motion();
     const ox = P.x;
-    const oy = top + s.h * 0.96;
+    const oy = P.y + s.h / 2;
     ctx.save();
     ctx.translate(ox, oy);
     ctx.rotate(m.rot * Math.PI / 180);
@@ -1075,9 +1160,12 @@ function createPet(store, options) {
     if (sheet) {
       const raw = Math.floor(P.animT * anim.fps);
       const idx = anim.loop ? raw % anim.frames : Math.min(anim.frames - 1, raw);
-      ctx.drawImage(sheet, idx * anim.w, 0, anim.w, anim.h, left, top, s.w, s.h);
+      const columns = anim.columns || anim.frames;
+      ctx.drawImage(sheet, idx % columns * anim.w, Math.floor(idx / columns) * anim.h, anim.w, anim.h, s.left, s.top, s.w, s.h);
+      drawnFrame = idx;
     } else {
-      drawFallback(ctx, left, top, s.w, s.h);
+      drawFallback(ctx, s.left, s.top, s.w, s.h);
+      drawnFrame = -1;
     }
     ctx.restore();
   }
@@ -1209,6 +1297,25 @@ function createPet(store, options) {
     update,
     render,
     hit,
+    selectAppearance(id) {
+      if (P.mode === "detail") void showAppearance(id, true);
+    },
+    restoreAppearance,
+    retryAppearance() {
+      if (failedAppearance) void showAppearance(failedAppearance.id, failedAppearance.save);
+    },
+    get appearance() {
+      return displayedId;
+    },
+    get appearanceLoading() {
+      return pendingAppearance?.id ?? null;
+    },
+    get appearanceError() {
+      return failedAppearance?.id ?? null;
+    },
+    get drawnFrame() {
+      return drawnFrame;
+    },
     // 动作
     tap,
     jump,
@@ -1413,54 +1520,6 @@ function drawScaleLabel(ctx, app, text, right, y) {
   ctx.textBaseline = "middle";
   ctx.fillStyle = "rgba(110,135,163,0.72)";
   ctx.fillText(text, right, y);
-  ctx.restore();
-}
-function drawSwitchCapsule(ctx, app, rect, label, pressed) {
-  const w = rect.right - rect.left;
-  const h = rect.bottom - rect.top;
-  ctx.save();
-  ctx.globalAlpha = pressed ? 0.82 : 1;
-  ctx.shadowColor = "rgba(60,100,150,0.13)";
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetY = 7;
-  roundRect2(ctx, rect.left, rect.top, w, h, h / 2);
-  ctx.fillStyle = "rgba(255,255,255,0.82)";
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = "rgba(255,255,255,0.92)";
-  ctx.stroke();
-  const iconSize = h * 0.5;
-  const iconCx = rect.left + h * 0.62;
-  // 双向箭头说明此胶囊用于切换角色，两处入口保持一致。
-  ctx.save();
-  ctx.translate(iconCx, rect.top + h / 2);
-  ctx.scale(iconSize / 40, iconSize / 40);
-  ctx.strokeStyle = COLORS.accent;
-  ctx.lineWidth = 2.5;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  ctx.moveTo(-12, -6);
-  ctx.lineTo(12, -6);
-  ctx.lineTo(6, -12);
-  ctx.moveTo(12, -6);
-  ctx.lineTo(6, 0);
-  ctx.moveTo(12, 6);
-  ctx.lineTo(-12, 6);
-  ctx.lineTo(-6, 0);
-  ctx.moveTo(-12, 6);
-  ctx.lineTo(-6, 12);
-  ctx.stroke();
-  ctx.restore();
-  ctx.font = "27px " + app.font;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = COLORS.ink;
-  const textX = iconCx + iconSize * 0.62;
-  ctx.fillText(label, textX, rect.top + h / 2, Math.max(1, rect.right - textX - 16));
   ctx.restore();
 }
 function inside(rect, point) {
