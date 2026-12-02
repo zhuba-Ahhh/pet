@@ -41,11 +41,42 @@ function pointerToCanvasUV(event, canvas2) {
 if (/[?&#]detail(?:[=&]|$)/.test(String(typeof __douyinInteractBridgeWin.location !== "undefined" && __douyinInteractBridgeWin.location.href || ""))) {
   __douyinInteractBridgeWin.dy.enterDetail();
 }
+function drawFeedEntry(ctx, app, rect, label, pressed) {
+  const cx = (rect.left + rect.right) / 2;
+  const cy = (rect.top + rect.bottom) / 2;
+  const w = rect.right - rect.left - 36;
+  const h = rect.bottom - rect.top - 14;
+  const top = cy - h / 2;
+  ctx.save();
+  const glass = ctx.createLinearGradient(0, top, 0, top + h);
+  glass.addColorStop(0, pressed ? "#E8F6FB" : "rgba(250,254,255,0.96)");
+  glass.addColorStop(1, pressed ? "#D5ECF6" : "rgba(227,244,252,0.88)");
+  (0, import_chunk_TUUMTUGF.roundRect2)(ctx, cx - w / 2, top, w, h, h / 2);
+  ctx.fillStyle = glass;
+  ctx.shadowColor = "rgba(32,85,114,0.19)";
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 3;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "rgba(255,255,255,0.9)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.font = "500 32px " + app.font;
+  const width = ctx.measureText(label).width;
+  const start = cx - (width + 36) / 2;
+  ctx.fillStyle = "#244A65";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, start, cy);
+  ctx.restore();
+  (0, import_chunk_TUUMTUGF.drawIcon)(ctx, "right", start + width + 24, cy, 28, "#365E77");
+}
 function createScene() {
   let app2 = null;
+  let ocean = null;
   let pressed = "";
-  const CTA_W = 420;
-  const CTA_H = 108;
+  const CTA_W = 286;
+  const CTA_H = 90;
   const CTA_GAP = 16;
   const STAGE_GAP = 30;
   function safeRect() {
@@ -53,15 +84,10 @@ function createScene() {
   }
   function ctaRect() {
     const safe = safeRect();
-    const cx = (safe.left + safe.right) / 2;
+    const bounds = app2.box || safe;
+    const cx = Math.min((safe.left + safe.right) / 2, bounds.right - CTA_W / 2);
     const bottom = safe.bottom - CTA_GAP;
     return { left: cx - CTA_W / 2, right: cx + CTA_W / 2, top: bottom - CTA_H, bottom };
-  }
-  function nameTagRect() {
-    const box2 = app2.box;
-    const left = box2.left + 4;
-    const top = box2.top + 4;
-    return { left, top, right: Math.min(left + 260, box2.right - 4), bottom: top + 88 };
   }
   function stageRect() {
     const box2 = app2.box || { left: 56, top: 196, right: app2.W * 0.8, bottom: app2.H * 0.75 };
@@ -103,6 +129,7 @@ function createScene() {
   return {
     mount(hostApp) {
       app2 = hostApp;
+      ocean = app2.loadArt("assets/scenes/ocean.jpg");
       syncStage();
       app2.invalidate();
     },
@@ -122,17 +149,18 @@ function createScene() {
     },
     render(ctx2) {
       if (!app2) return;
-      app2.pet.render(ctx2, app2);
+      app2.pet.render(ctx2, app2, {background: ocean?.image, quiet: true});
       app2.applyDesignTransform(ctx2);
       const box2 = app2.box;
       if (box2) {
-        const tag = nameTagRect();
-        (0, import_chunk_TUUMTUGF.drawCapsule)(ctx2, app2, "大鲸鱼", (tag.left + tag.right) / 2, (tag.top + tag.bottom) / 2, 1);
         if (app2.pet.appearanceError) {
           (0, import_chunk_TUUMTUGF.drawCapsule)(ctx2, app2, "大鲸鱼加载失败，点击重试", (box2.left + box2.right) / 2, box2.top + 168, 1);
         }
-        (0, import_chunk_TUUMTUGF.drawPrimaryButton)(ctx2, app2, ctaRect(), "\u8FDB\u53BB\u73A9", pressed === "cta");
+        drawFeedEntry(ctx2, app2, ctaRect(), "\u8FDB\u53BB\u73A9", pressed === "cta");
       }
+    },
+    get artworkPending() {
+      return ocean?.loading;
     },
     cancelPress() {
       if (!app2) return;
@@ -213,6 +241,7 @@ var whale = (0, import_chunk_TUUMTUGF.createWhaleStore)(function() {
   invalidate();
 });
 var lastVibrateAt = 0;
+var artwork = new Map();
 var app = {
   title: TITLE,
   W,
@@ -245,6 +274,30 @@ var app = {
     };
   },
   invalidate,
+  loadArt(path) {
+    if (artwork.has(path)) return artwork.get(path);
+    const asset = {image: null, loading: true};
+    artwork.set(path, asset);
+    const image = new __douyinInteractBridgeWin.Image();
+    const timeout = __douyinInteractBridgeWin.setTimeout(() => {
+      asset.loading = false;
+      invalidate();
+    }, 1200);
+    image.onload = () => {
+      __douyinInteractBridgeWin.clearTimeout(timeout);
+      asset.image = image;
+      asset.loading = false;
+      invalidate();
+    };
+    image.onerror = () => {
+      __douyinInteractBridgeWin.clearTimeout(timeout);
+      asset.loading = false;
+      artwork.delete(path);
+      invalidate();
+    };
+    image.src = path;
+    return asset;
+  },
   applyDesignTransform(target) {
     target.setTransform(view.scale, 0, 0, view.scale, view.ox, view.oy);
   },
@@ -296,6 +349,7 @@ function render() {
 }
 function markReady() {
   if (readyCalled || paused || !active || activeName !== wanted || !box) return;
+  if (active.artworkPending) return;
   if (app.pet.drawnFrame < 0 && !app.pet.appearanceError) return;
   readyCalled = true;
   ready();
@@ -408,6 +462,7 @@ __douyinInteractBridgeWin.dy.onLifecycleChange(function(state) {
   paused = !state.visible;
   if (paused) {
     (_a = active == null ? void 0 : active.cancelPress) == null ? void 0 : _a.call(active);
+    active?.onHide?.();
     if (frameId !== null) (0, __douyinInteractBridgeWin.cancelAnimationFrame)(frameId);
     frameId = null;
     return;

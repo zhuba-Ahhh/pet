@@ -30,12 +30,13 @@ __export(chunk_TUUMTUGF_exports, {
   createPet: () => createPet,
   createWhaleStore: () => createWhaleStore,
   drawCapsule: () => drawCapsule,
+  drawControl: () => drawControl,
+  drawCover: () => drawCover,
+  drawIcon: () => drawIcon,
   drawPanelCell: () => drawPanelCell,
-  drawPanelTray: () => drawPanelTray,
-  drawPrimaryButton: () => drawPrimaryButton,
-  drawScaleLabel: () => drawScaleLabel,
   inside: () => inside,
-  petDef: () => petDef
+  petDef: () => petDef,
+  roundRect2: () => roundRect2
 });
 module.exports = __toCommonJS(chunk_TUUMTUGF_exports);
 function createCloudProgress(snapshot, restore) {
@@ -275,8 +276,9 @@ function easeOutBack(p) {
   return 1 + (c + 1) * k * k * k + c * k * k;
 }
 function createWhaleStore(onRestore) {
-  const state = { name: PRESET_NAMES[0], scale: 100, bg: "scene", muted: false, character: PETS[0].id };
+  const state = { name: PRESET_NAMES[0], scale: 100, bg: "window", muted: false, character: PETS[0].id };
   let choseAppearance = false;
+  let choseBackground = false;
   const cloud = createCloudProgress(
     function() {
       return {
@@ -292,7 +294,7 @@ function createWhaleStore(onRestore) {
       if (!record || typeof record !== "object") throw new Error("\u5B58\u6863\u683C\u5F0F\u4E0D\u5BF9");
       const name = PRESET_NAMES.indexOf(record.name) >= 0 ? record.name : state.name;
       const scale = Number.isFinite(record.scale) ? clamp(Math.round(record.scale), MIN_SCALE, MAX_SCALE) : state.scale;
-      const bg = record.bg === "plain" ? "plain" : "scene";
+      const bg = !choseBackground && ["scene", "plain", "window"].includes(record.bg) ? record.bg : state.bg;
       const muted = record.muted === true;
       const character = choseAppearance ? state.character : petDef(record.character).id;
       if (name === state.name && scale === state.scale && bg === state.bg && muted === state.muted && character === state.character) {
@@ -333,10 +335,12 @@ function createWhaleStore(onRestore) {
       }
       return state.scale;
     },
-    toggleBg() {
-      state.bg = state.bg === "scene" ? "plain" : "scene";
-      cloud.changed();
-      return state.bg;
+    setBackground(bg) {
+      choseBackground = true;
+      if (bg !== state.bg) {
+        state.bg = bg;
+        cloud.changed();
+      }
     },
     toggleMuted() {
       state.muted = !state.muted;
@@ -370,7 +374,6 @@ function createPet(store, options) {
     marks: [],
     bubble: null,
     nextSay: null,
-    hintT: 0,
     greetT: 0.7,
     greeted: false,
     hasStage: false,
@@ -546,7 +549,6 @@ function createPet(store, options) {
     P.dragging = false;
     applyScale();
     if (modeChanged) {
-      P.hintT = P.mode === "feed" ? 0 : 8;
       pendingAppearance = null;
       failedAppearance = null;
       void showAppearance(P.mode === "feed" ? DEFAULT_APPEARANCE : store.state.character);
@@ -583,8 +585,8 @@ function createPet(store, options) {
   function quiet() {
     P.quietT = 0;
   }
-  function say(text, ttl) {
-    P.bubble = { text, t: 0, ttl, gone: 0, lines: null, fontKey: "" };
+  function say(text, ttl, ambient = false) {
+    P.bubble = { text, t: 0, ttl, gone: 0, lines: null, fontKey: "", ambient };
     quiet();
   }
   function spawnMarks() {
@@ -817,27 +819,27 @@ function createPet(store, options) {
   function idleTick() {
     if (P.quietT < 4 || P.dragging || P.state !== "idle") return;
     if (displayedId === DEFAULT_APPEARANCE) {
-      say(pick(LINES.idle), 3);
+      say(pick(LINES.idle), 3, true);
       return;
     }
     if (P.quietT > 50 && Math.random() < 0.5) {
       setState("sleep");
-      say("\u2026\u2026", 2.4);
+      say("\u2026\u2026", 2.4, true);
       return;
     }
     const r = Math.random();
     if (r < 0.34) walkTo(rand(stage.left + stage.w * 0.18, stage.left + stage.w * 0.82));
     else if (r < 0.46) {
       setState("special");
-      say(pick(LINES.away), 1.4);
+      say(pick(LINES.away), 1.4, true);
     } else if (r < 0.66) setState("special");
     else if (r < 0.76) jump();
-    else if (r < 0.9) say(pick(LINES.idle), 3);
+    else if (r < 0.9) say(pick(LINES.idle), 3, true);
   }
   function greet() {
     const h = (/* @__PURE__ */ new Date()).getHours();
     const text = h < 5 ? "\u2026\u2026\u8FD9\u4E48\u665A\u8FD8\u4E0D\u7761\u3002" : h < 11 ? "\u65E9\u4E0A\u597D\u3002" : h < 14 ? "\u5348\u996D\u5403\u4E86\u5417\u3002" : h < 18 ? "\u4E0B\u5348\u597D\u3002" : h < 23 ? "\u665A\u4E0A\u597D\u3002" : "\u8BE5\u7761\u4E86\u3002";
-    say(text, 3.4);
+    say(text, 3.4, true);
   }
   function update(dt) {
     const motionDt = dt * MOTION_SPEED;
@@ -908,7 +910,6 @@ function createPet(store, options) {
       P.tapResetT -= dt;
       if (P.tapResetT <= 0) P.taps = 0;
     }
-    if (P.hintT > 0) P.hintT = Math.max(0, P.hintT - dt);
     if (!P.greeted) {
       P.greetT -= dt;
       if (P.greetT <= 0) {
@@ -980,11 +981,6 @@ function createPet(store, options) {
     const ch = canvas.height;
     const cache = backdropLayers(cw, ch);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (store.state.bg === "plain") {
-      ctx.fillStyle = "#F4F9FE";
-      ctx.fillRect(0, 0, cw, ch);
-      return;
-    }
     const bandH = ch / cache.bands.length;
     for (let i = 0; i < cache.bands.length; i++) {
       ctx.fillStyle = cache.bands[i];
@@ -1222,9 +1218,9 @@ function createPet(store, options) {
     b.fontKey = fontKey;
     return lines;
   }
-  function drawBubble(ctx, app) {
+  function drawBubble(ctx, app, showAmbient) {
     const b = P.bubble;
-    if (!b || !app.box) return;
+    if (!b || (b.ambient && !showAmbient) || !app.box) return;
     const s = size();
     const font = app.font;
     const fontSize = 30;
@@ -1281,15 +1277,36 @@ function createPet(store, options) {
     ctx.restore();
     ctx.restore();
   }
-  function render(ctx, app) {
-    drawBackdrop(ctx, app.canvas);
+  function render(ctx, app, { background, frame, transparent = false, quiet = false, showAmbient = false } = {}) {
+    if (frame || background || transparent) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = "#EAF2F7";
+      ctx.fillRect(0, 0, app.canvas.width, app.canvas.height);
+      if (!frame && background) {
+        drawCover(ctx, background, {left: 0, top: 0, right: app.canvas.width, bottom: app.canvas.height});
+      }
+    } else {
+      drawBackdrop(ctx, app.canvas);
+    }
     if (!P.hasStage) return;
     app.applyDesignTransform(ctx);
-    drawShadow(ctx);
+    ctx.save();
+    if (frame) {
+      roundRect2(ctx, frame.left, frame.top, frame.right - frame.left, frame.bottom - frame.top, 24);
+      ctx.clip();
+      if (background) drawCover(ctx, background, frame);
+      else if (!transparent) {
+        ctx.fillStyle = "#D5E9F5";
+        ctx.fillRect(frame.left, frame.top, frame.right - frame.left, frame.bottom - frame.top);
+      }
+    }
+    if (!transparent) drawShadow(ctx);
     drawCharacter(ctx);
-    drawMarks(ctx, app);
-    app.applyDesignTransform(ctx);
-    drawBubble(ctx, app);
+    if (!quiet) {
+      drawMarks(ctx, app);
+      drawBubble(ctx, app, showAmbient);
+    }
+    ctx.restore();
   }
   return {
     // 场景接口
@@ -1335,12 +1352,6 @@ function createPet(store, options) {
     get dragging() {
       return P.dragging;
     },
-    hintAlpha() {
-      return P.hintT > 0.5 ? 1 : clamp(P.hintT / 0.5, 0, 1);
-    },
-    hintText() {
-      return P.mode === "detail" ? "\u62D6\u4E00\u62D6 \xB7 \u957F\u6309\u6478\u5934" : "\u6233\u4E00\u4E0B \xB7 \u8FDE\u70B9\u4E24\u4E0B\u8DF3";
-    },
     get mode() {
       return P.mode;
     }
@@ -1355,30 +1366,6 @@ function roundRect2(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, rr);
   ctx.arcTo(x, y, x + w, y, rr);
   ctx.closePath();
-}
-function drawWhaleGlyph(ctx, cx, cy, size, color) {
-  const s = size / 40;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(s, s);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(-19, -7);
-  ctx.bezierCurveTo(-20.5, -14, -12.5, -17.5, -7.5, -12);
-  ctx.bezierCurveTo(-4.5, -8.5, -2, -2.5, 0, 3);
-  ctx.bezierCurveTo(2, -2.5, 4.5, -8.5, 7.5, -12);
-  ctx.bezierCurveTo(12.5, -17.5, 20.5, -14, 19, -7);
-  ctx.bezierCurveTo(18, 1.5, 10, 6.5, 0, 8);
-  ctx.bezierCurveTo(-10, 6.5, -18, 1.5, -19, -7);
-  ctx.closePath();
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(-3.2, 5);
-  ctx.bezierCurveTo(-3, 10, -2, 13.5, 0, 16);
-  ctx.bezierCurveTo(2, 13.5, 3, 10, 3.2, 5);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
 }
 function drawCapsule(ctx, app, text, cx, cy, alpha, maxWidth) {
   if (alpha <= 0.01) return;
@@ -1414,56 +1401,93 @@ function drawCapsule(ctx, app, text, cx, cy, alpha, maxWidth) {
   ctx.fillText(text, cx, cy + 1);
   ctx.restore();
 }
-function drawPrimaryButton(ctx, app, rect, label, pressed) {
+function drawCover(ctx, image, rect) {
   const w = rect.right - rect.left;
   const h = rect.bottom - rect.top;
-  const cx = rect.left + w / 2;
-  const cy = rect.top + h / 2;
-  const r = h / 2;
+  const scale = Math.max(w / image.width, h / image.height);
+  const sw = w / scale;
+  const sh = h / scale;
+  ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh,
+    rect.left, rect.top, w, h);
+}
+function drawControl(ctx, rect, { primary = false, selected = false, pressed = false, radius = 24 } = {}) {
   ctx.save();
-  if (pressed) {
-    ctx.translate(0, 3);
-    ctx.scale(0.985, 0.965);
-    ctx.translate(cx * (1 / 0.985 - 1), cy * (1 / 0.965 - 1));
+  roundRect2(ctx, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top, radius);
+  ctx.fillStyle = primary ? (pressed ? "#263F53" : "#2F5067") : selected || pressed ? "#E9F1F4" : "#F7FAF9";
+  ctx.fill();
+  if (!primary) {
+    ctx.lineWidth = selected ? 3 : 1.5;
+    ctx.strokeStyle = selected ? "#2F5067" : "#C8D5DC";
+    ctx.stroke();
   }
-  ctx.shadowColor = "rgba(71,116,178,0.38)";
-  ctx.shadowBlur = 26;
-  ctx.shadowOffsetY = 12;
-  const grad = ctx.createLinearGradient(0, rect.top, 0, rect.bottom);
-  grad.addColorStop(0, "#8FB3EC");
-  grad.addColorStop(0.55, "#6E9BDD");
-  grad.addColorStop(1, "#5285C6");
-  roundRect2(ctx, rect.left, rect.top, w, h, r);
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.save();
-  roundRect2(ctx, rect.left, rect.top, w, h, r);
-  ctx.clip();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(255,255,255,0.62)";
-  roundRect2(ctx, rect.left + 1.5, rect.top + 1.5, w - 3, h - 3, r - 1.5);
-  ctx.stroke();
-  const gloss = ctx.createLinearGradient(0, rect.top + 6, 0, rect.top + h * 0.6);
-  gloss.addColorStop(0, "rgba(255,255,255,0.42)");
-  gloss.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = gloss;
-  roundRect2(ctx, rect.left + 8, rect.top + 5, w - 16, h * 0.52, r - 8);
-  ctx.fill();
   ctx.restore();
-  ctx.font = "42px " + app.font;
-  const textW = ctx.measureText(label).width;
-  const iconSize = 42;
-  const gap = 16;
-  const totalW = iconSize + gap + textW;
-  const startX = cx - totalW / 2;
-  drawWhaleGlyph(ctx, startX + iconSize / 2, cy - 2, iconSize, "#fff");
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillText(label, startX + iconSize + gap, cy + 1);
+}
+function drawIcon(ctx, name, x, y, size, color = "#324C60") {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 24, size / 24);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.65;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  function line(...points) {
+    ctx.moveTo(points[0], points[1]);
+    for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+  }
+  switch (name) {
+    case "right": line(-2, -5, 3, 0, -2, 5); break;
+    case "down": line(-4, -2, 0, 2, 4, -2); break;
+    case "close": line(-6, -6, 6, 6); line(6, -6, -6, 6); break;
+    case "check": line(-6, 0, -2, 4, 6, -4); break;
+    case "play": line(-5, -8, 8, 0, -5, 8, -5, -8); break;
+    case "pause": line(-3, -6, -3, 6); line(3, -6, 3, 6); break;
+    case "more":
+      for (const dx of [-6, 0, 6]) {
+        ctx.moveTo(dx + 1, 0);
+        ctx.arc(dx, 0, 1, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      break;
+    case "hide":
+    case "show":
+      ctx.moveTo(-10, 0);
+      ctx.quadraticCurveTo(0, -12, 10, 0);
+      ctx.quadraticCurveTo(0, 12, -10, 0);
+      ctx.moveTo(2.8, 0);
+      ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
+      if (name === "hide") line(-9, -8, 9, 8);
+      break;
+    case "background":
+      roundRect2(ctx, -9, -7, 18, 14, 2);
+      line(-8, 4, -3, -1, 0, 2, 4, -2, 8, 2);
+      ctx.moveTo(5, -4);
+      ctx.arc(4.5, -4, 0.5, 0, Math.PI * 2);
+      break;
+    case "speech":
+      ctx.moveTo(-4, 6);
+      ctx.bezierCurveTo(-13, 2, -10, -8, 0, -8);
+      ctx.bezierCurveTo(13, -8, 13, 8, 1, 8);
+      line(1, 8, -7, 10, -4, 6);
+      for (const dx of [-4, 0, 4]) {
+        ctx.moveTo(dx + 0.7, 0);
+        ctx.arc(dx, 0, 0.7, 0, Math.PI * 2);
+      }
+      break;
+    case "pat":
+      ctx.moveTo(-9, 5);
+      ctx.quadraticCurveTo(-5, 0, 3, -5);
+      ctx.quadraticCurveTo(6, -6, 5, -3);
+      ctx.lineTo(-1, 2);
+      ctx.quadraticCurveTo(8, -5, 9, -2);
+      ctx.quadraticCurveTo(9, 2, 3, 5);
+      ctx.quadraticCurveTo(-2, 10, -8, 8);
+      line(-3, -5, -5, -8);
+      line(1, -7, 1, -10);
+      break;
+  }
+  ctx.stroke();
   ctx.restore();
 }
 function drawPanelCell(ctx, app, rect, label, value, active) {
@@ -1493,33 +1517,6 @@ function drawPanelCell(ctx, app, rect, label, value, active) {
     ctx.font = "24px " + app.font;
     ctx.fillText(value, cx, rect.top + h * 0.71);
   }
-  ctx.restore();
-}
-function drawPanelTray(ctx, rect) {
-  const w = rect.right - rect.left;
-  const h = rect.bottom - rect.top;
-  ctx.save();
-  ctx.shadowColor = "rgba(60,100,150,0.18)";
-  ctx.shadowBlur = 28;
-  ctx.shadowOffsetY = 12;
-  roundRect2(ctx, rect.left, rect.top, w, h, 28);
-  ctx.fillStyle = "rgba(226,238,251,0.86)";
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(255,255,255,0.92)";
-  ctx.stroke();
-  ctx.restore();
-}
-function drawScaleLabel(ctx, app, text, right, y) {
-  ctx.save();
-  ctx.font = "27px " + app.font;
-  ctx.textAlign = "right";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "rgba(110,135,163,0.72)";
-  ctx.fillText(text, right, y);
   ctx.restore();
 }
 function inside(rect, point) {

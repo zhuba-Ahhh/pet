@@ -2,7 +2,7 @@
 
 ## 现状与目标
 
-仓库包含已转换的[抖音小站产物](../douyin-interact-content/)。`game.js` 为入口，`dy-web-chunks/` 包含 Feed 与共享代码，`detail/` 为详情分包。角色配置在 [共享代码的 `PETS`](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L105) 中。Feed 默认循环播放大鲸鱼 `xiaojing-original` 的 WebP 待机。Q 版小鲸 `xiaojing` 和花嫁蕾姆 `rem` 的 22 组 PNG 动作图集各自随详情分包加载。
+仓库包含已转换的[抖音小站产物](../douyin-interact-content/)。`game.js` 为入口，`dy-web-chunks/` 包含 Feed 与共享代码，`detail/` 为详情分包。角色配置在 [共享代码的 `PETS`](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L106) 中。Feed 默认循环播放大鲸鱼 `xiaojing-original` 的 WebP 待机。Q 版小鲸 `xiaojing` 和花嫁蕾姆 `rem` 的 22 组 PNG 动作图集各自随详情分包加载。
 
 首期用小鲸验证 Q 版与原画版切换，像素版后续再排期。换形象时保留当前角色、互动状态和音色。Feed 自动展示角色动画，详情页提供选宠物、切换形象、切换背景和互动。
 
@@ -36,7 +36,7 @@
 - 详情页按角色清单生成选择入口。只展示可用形象，先加载目标形象的待机资源再替换画面。连续切换时以最后一次选择为准，加载失败时保留当前画面。
 - 首版先给小鲸 Q 版和原画版各配待机和点击反馈，再接入龙娘 Q 版。龙娘通过同样的角色清单和播放器接入。
 
-详情页的背景使用独立于角色的 `backgroundId`，首版配置浅海、窗边和留白。旧存档的 `scene` 迁移到默认浅海，`plain` 迁移到留白。每个有图背景配置缩略图和舞台图。选择缩略图只更新临时预览，点击「完成」后写入存档。
+详情页用存档的 `bg` 字段记录背景，和角色选择独立。浅海、窗边和透明对应 `scene`、`window`、`plain`，沿用已有存档的值，新存档默认窗边。透明选项用灰白棋盘格缩略图表示，舞台露出页面底色。选择缩略图只更新临时预览，确认后写入存档。
 
 ## 3. 统一动作播放
 

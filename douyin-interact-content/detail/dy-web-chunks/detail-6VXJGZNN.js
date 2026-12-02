@@ -27,264 +27,443 @@ __export(detail_6VXJGZNN_exports, {
   createScene: () => createScene
 });
 module.exports = __toCommonJS(detail_6VXJGZNN_exports);
-var import_chunk_TUUMTUGF = require("../../dy-web-chunks/chunk-TUUMTUGF.js");
-var ROW_H = 96;
-var GAP = 12;
-var PANEL_PAD = 16;
-var LONG_PRESS = 0.62;
-var DRAG_SLOP = 22;
-var PANEL_BOTTOM_GAP = 16;
-var CHOICES = [
-  { id: import_chunk_TUUMTUGF.DEFAULT_APPEARANCE, label: "大鲸鱼" },
-  { id: "xiaojing", label: "Q 版" },
-  { id: "rem", label: "花嫁蕾姆" }
-];
-var PICKER_HEIGHT = 88;
+const {
+  DEFAULT_APPEARANCE, drawCapsule, drawControl, drawCover, drawIcon, drawPanelCell,
+  inside, petDef, roundRect2
+} = require("../../dy-web-chunks/chunk-TUUMTUGF.js");
+const VIDEO_SRC = "detail/assets/video/xiaojing-original.mp4";
+const BACKGROUNDS = ["scene", "window", "plain"];
+const THUMBS = {
+  [DEFAULT_APPEARANCE]: "detail/assets/ui/whale.png",
+  xiaojing: "detail/assets/ui/chibi.png",
+  rem: "detail/assets/ui/rem.png"
+};
+const GAP = 14;
+const HIT = 88;
+const LONG_PRESS = 620;
+const DRAG_SLOP = 22;
+function rect(x, y, w, h) {
+  return {left: x, top: y, right: x + w, bottom: y + h};
+}
+function width(r) { return r.right - r.left; }
+function height(r) { return r.bottom - r.top; }
+function midX(r) { return (r.left + r.right) / 2; }
+function midY(r) { return (r.top + r.bottom) / 2; }
+function centered(x, y, w, h = w) { return rect(x - w / 2, y - h / 2, w, h); }
+function drawingRect(r, inset) { return rect(r.left + inset, r.top + inset, width(r) - inset * 2, height(r) - inset * 2); }
+
 function createScene() {
-  let app = null;
-  let press = null;
-  let switchPress = "";
-  function boxRect() {
-    return app.box || { left: 56, top: 196, right: app.W * 0.8, bottom: app.H * 0.75 };
-  }
-  function panelBottom() {
-    return boxRect().bottom - PANEL_BOTTOM_GAP;
-  }
-  function panelTop() {
-    return panelBottom() - (ROW_H * 2 + GAP + PANEL_PAD * 2);
-  }
-  function stageRect() {
-    const box = boxRect();
-    const safe = app.safe;
-    return {
-      left: safe.left + 16,
-      right: Math.max(safe.left + 40, safe.right - 16),
-      top: box.top,
-      bottom: panelTop() - 24
-    };
-  }
-  function headerY() {
-    return boxRect().top + 100;
-  }
-  function choices() {
-    const box = boxRect();
-    const w = (box.right - box.left - (CHOICES.length - 1) * GAP) / CHOICES.length;
-    const top = headerY() - PICKER_HEIGHT / 2;
-    return CHOICES.map((choice, i) => {
-      const left = box.left + i * (w + GAP);
-      return { ...choice, rect: { left, top, right: left + w, bottom: top + PICKER_HEIGHT } };
-    });
-  }
-  function loadingRect() {
-    const box = boxRect();
-    const stage = stageRect();
-    return { left: box.left, top: headerY() + 112, right: box.right, bottom: stage.bottom };
-  }
-  function drawAppearanceStatus(ctx) {
-    const loading = app.pet.appearanceLoading;
-    const error = app.pet.appearanceError;
-    if (!loading && !error) return;
-    const rect = loadingRect();
-    if (rect.bottom <= rect.top) return;
-    ctx.save();
-    ctx.fillStyle = "rgba(241,247,255,0.62)";
-    ctx.fillRect(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
-    const label = error ? "加载失败，点击重试" : "正在加载 " + import_chunk_TUUMTUGF.petDef(loading).name + "…";
-    (0, import_chunk_TUUMTUGF.drawCapsule)(ctx, app, label, (rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2, 1, rect.right - rect.left - 28);
-    ctx.restore();
-  }
+  let app;
+  let ocean;
+  let windowArt;
+  let thumbs;
+  let immersive = true;
+  let panel = "";
+  let backgroundPreview = null;
+  let pressed = "";
+  let touch = null;
+  let movie = null;
+  let movieError = false;
+
   function layout() {
-    const box = boxRect();
-    const top = panelTop();
-    const innerW = box.right - box.left - PANEL_PAD * 2;
-    const colW = (innerW - GAP * 3) / 4;
-    const whale = app.whale.state;
-    const defs = [
-      { id: "name", label: "\u540D\u5B57", value: whale.name },
-      { id: "minus", label: "\u5C0F\u4E00\u70B9", value: String(Math.max(import_chunk_TUUMTUGF.MIN_SCALE, whale.scale - 10)) + "%" },
-      { id: "plus", label: "\u5927\u4E00\u70B9", value: String(Math.min(import_chunk_TUUMTUGF.MAX_SCALE, whale.scale + 10)) + "%" },
-      { id: "bg", label: "\u80CC\u666F", value: whale.bg === "scene" ? "\u5C0F\u573A\u666F" : "\u7559\u767D" },
-      { id: "hiss", label: "\u54C8\u4E00\u58F0" },
-      { id: "pat", label: "\u6478\u5934" },
-      { id: "center", label: "\u56DE\u4E2D\u95F4" },
-      { id: "sound", label: "\u58F0\u97F3", value: whale.muted ? "\u5173" : "\u5F00", active: !whale.muted }
-    ];
-    const buttons = defs.map(function(def, i) {
-      const row = Math.floor(i / 4);
-      const col = i % 4;
-      const left = box.left + PANEL_PAD + col * (colW + GAP);
-      const buttonTop = top + PANEL_PAD + row * (ROW_H + GAP);
-      def.rect = { left, top: buttonTop, right: left + colW, bottom: buttonTop + ROW_H };
-      return def;
-    });
-    return {
-      box,
-      panel: { left: box.left, top, right: box.right, bottom: top + ROW_H * 2 + GAP + PANEL_PAD * 2 },
-      buttons
-    };
+    const box = app.box || app.safe;
+    const outer = drawingRect(box, 8);
+    const wide = width(outer);
+    const modalHeight = Math.min(300, height(outer) * 0.41);
+    const sheet = rect(outer.left, outer.bottom - modalHeight, wide, modalHeight);
+    const toolbarY = outer.top + HIT / 2;
+    const frameTop = outer.top + HIT + GAP;
+    const frameBottom = Math.max(frameTop + 32, panel ? sheet.top - GAP : outer.bottom - 228);
+    const frame = rect(outer.left, frameTop, wide, frameBottom - frameTop);
+    const immersiveStage = rect(outer.left, outer.top, wide, Math.max(32, height(outer) - 54));
+    const videoFrame = immersive ? outer : rect(outer.left, outer.top, wide, height(outer) - HIT - 8);
+    const actor = drawingRect(immersive ? immersiveStage : frame, 10);
+    actor.bottom -= Math.min(30, height(actor) * 0.12);
+    return {outer, sheet, toolbarY, frame, actor, videoFrame};
   }
   function syncStage() {
-    if (!app) return;
-    app.pet.setStage(stageRect(), "detail");
+    app.pet.setStage(layout().actor, "detail");
   }
-  function pressOnPet() {
-    if (press) return;
-    press = { x: 0, y: 0, at: __douyinInteractBridgeWin.performance.now(), dragging: false, patted: false };
-  }
-  function handleButton(id) {
-    const whale = app.whale;
-    if (id === "name") whale.cycleName();
-    else if (id === "minus") {
-      whale.setScale(whale.state.scale - 10);
-      app.pet.applyScale();
-    } else if (id === "plus") {
-      whale.setScale(whale.state.scale + 10);
-      app.pet.applyScale();
-    } else if (id === "bg") whale.toggleBg();
-    else if (id === "hiss") app.pet.hiss(true);
-    else if (id === "pat") app.pet.headpat();
-    else if (id === "center") app.pet.center();
-    else if (id === "sound") {
-      const muted = whale.toggleMuted();
-      if (!muted) app.pet.hiss(true);
+
+  function buttons(ui) {
+    const {outer, toolbarY, frame, sheet, videoFrame} = ui;
+    const result = [];
+    const add = (id, name, bounds, extra) => result.push({id, name, bounds, ...extra});
+    const eye = centered(outer.right - HIT / 2 - 50, outer.bottom - HIT / 2, HIT);
+    const needsRetry = app.pet.appearanceError || movieError;
+    if (immersive) {
+      add("show", "show", eye, {round: true});
+      if (!movie && needsRetry) add("retry", "", ui.actor, {retry: true});
+      return result;
     }
-    const line = id === "name" ? "\u6211\u53EB" + whale.state.name + "\u3002" : id === "bg" ? whale.state.bg === "scene" ? "\u8FD8\u662F\u8FD9\u6837\u597D\u770B\u3002" : "\u2026\u2026\u7A7A\u8361\u8361\u7684\u3002" : id === "sound" ? whale.state.muted ? "\u2026\u2026\u90A3\u6211\u95ED\u5634\u3002" : "\u54FC\uFF0C\u542C\u7740\u5462\u3002" : "";
-    if (line) app.pet.say(line, 1.4);
+    if (movie) {
+      if (movie.ready) {
+        add("end", "close", centered(videoFrame.right - HIT / 2, videoFrame.top + HIT / 2, HIT), {round: true});
+        add("pause", movie.paused ? "play" : "pause", centered(videoFrame.left + HIT / 2 + 12, videoFrame.bottom - HIT / 2 - 6, HIT), {plain: true});
+      } else {
+        add("end", "close", centered(frame.right - HIT / 2, frame.top + HIT / 2, HIT), {round: true});
+      }
+      add("hide", "hide", eye, {round: true});
+      return result;
+    }
+    if (panel) {
+      add("dismiss", "close", centered(sheet.right - HIT / 2, sheet.top + HIT / 2, HIT), {plain: true});
+      if (panel === "background") {
+        const tileW = (width(sheet) - GAP * 4) / 3;
+        const tileH = Math.min(112, height(sheet) * 0.39);
+        BACKGROUNDS.forEach((id, i) => {
+          add("bg:" + id, "", rect(sheet.left + GAP + i * (tileW + GAP), sheet.top + height(sheet) * 0.29, tileW, tileH), {background: id});
+        });
+        add("confirm", "check", centered(midX(sheet), sheet.bottom - HIT / 2, HIT), {primary: true, round: true});
+      } else if (panel === "pet") {
+        const tileW = Math.min(210, (width(sheet) - GAP * 3) / 2);
+        add("select:" + DEFAULT_APPEARANCE, "", centered(midX(sheet) - (tileW + GAP) / 2, midY(sheet) + 14, tileW, 152), {appearance: DEFAULT_APPEARANCE});
+        add("select:rem", "", centered(midX(sheet) + (tileW + GAP) / 2, midY(sheet) + 14, tileW, 152), {appearance: "rem"});
+      } else {
+        const names = [
+          ["name", "名字", app.whale.state.name],
+          ["minus", "小一点", ""], ["plus", "大一点", ""],
+          ["center", "回中间", ""], ["hiss", "哈一声", ""],
+          ["sound", "声音", app.whale.state.muted ? "关" : "开"]
+        ];
+        const cellW = (width(sheet) - 4 * GAP) / 3;
+        const cellH = Math.min(88, (height(sheet) - HIT - 3 * GAP) / 2);
+        names.forEach(([id, label, value], i) => {
+          add(id, "", rect(sheet.left + GAP + i % 3 * (cellW + GAP),
+            sheet.top + HIT + Math.floor(i / 3) * (cellH + GAP), cellW, cellH), {label, value});
+        });
+      }
+      return result;
+    }
+    add("pet", "down", rect(outer.left, toolbarY - HIT / 2, 116, HIT), {avatar: true});
+    ["background", "hide", "more"].forEach((name, i) => {
+      add(name, name, centered(outer.right - HIT / 2 - (2 - i) * (HIT + 4), toolbarY, HIT), {});
+    });
+
+    const ids = app.pet.appearance === "rem" ? ["rem"] : [DEFAULT_APPEARANCE, "xiaojing"];
+    const tileW = Math.min(216, (width(outer) - GAP) / 2);
+    ids.forEach((id, i) => {
+      add("select:" + id, "", centered(midX(outer) + (i - (ids.length - 1) / 2) * (tileW + GAP),
+        outer.bottom - 158, tileW, 110), {appearance: id});
+    });
+    const hasVideo = app.pet.appearance === DEFAULT_APPEARANCE;
+    const actions = hasVideo ? ["pat", "speech", "play"] : ["pat", "speech"];
+    actions.forEach((name, i) => {
+      const w = Math.min(146, (width(outer) - (actions.length - 1) * GAP) / actions.length);
+      add(name, name, centered(midX(outer) + (i - (actions.length - 1) / 2) * (w + GAP),
+        outer.bottom - HIT / 2, w, HIT), {primary: name === "play"});
+    });
+    if (needsRetry) add("retry", "", frame, {retry: true});
+    return result;
+  }
+
+  function closeVideo(error = false) {
+    const active = movie;
+    movie = null;
+    movieError = error;
+    if (active) {
+      immersive = active.wasImmersive;
+      __douyinInteractBridgeWin.clearTimeout(active.timeout);
+      active.video.pause();
+      if (active.video.destroy) active.video.destroy();
+      else {
+        active.video.removeAttribute("src");
+        active.video.load();
+      }
+    }
+    if (app) {
+      syncStage();
+      app.invalidate();
+    }
+  }
+  function playVideo() {
+    movieError = false;
+    let video;
+    try {
+      video = dy.createOffscreenVideo?.();
+    } catch (error) {
+      __douyinInteractBridgeWin.console.warn("[pet] 视频播放器启动失败", error);
+    }
+    if (!video) {
+      movieError = true;
+      return;
+    }
+    const playback = {video, ready: false, paused: false, wasImmersive: immersive, surface: null, timeout: null};
+    movie = playback;
+    const fail = () => { if (movie === playback) closeVideo(true); };
+    const drawable = () => {
+      if (movie !== playback || playback.ready) return;
+      playback.surface = __douyinInteractBridgeWin.document.createElement("canvas");
+      playback.surface.width = video.videoWidth || 480;
+      playback.surface.height = video.videoHeight || 832;
+      playback.ready = true;
+      __douyinInteractBridgeWin.clearTimeout(playback.timeout);
+      app.invalidate();
+    };
+    const ended = () => { if (movie === playback) closeVideo(); };
+    if (video.onCandraw) video.onCandraw(drawable);
+    else video.addEventListener("loadeddata", drawable);
+    if (video.onEnded) {
+      video.onEnded(ended);
+      video.onError(fail);
+    } else {
+      video.addEventListener("ended", ended);
+      video.addEventListener("error", fail);
+    }
+    playback.timeout = __douyinInteractBridgeWin.setTimeout(fail, 8000);
+    video.muted = app.whale.state.muted;
+    try {
+      video.src = VIDEO_SRC;
+      Promise.resolve(video.play()).catch(fail);
+    } catch {
+      fail();
+    }
+  }
+
+  function act(id) {
+    const whale = app.whale;
+    if (id === "background") {
+      panel = "background";
+      backgroundPreview = whale.state.bg;
+    } else if (id === "pet" || id === "more") {
+      panel = id === "pet" ? "pet" : "settings";
+    } else if (id === "dismiss" || id === "confirm") {
+      if (id === "confirm") whale.setBackground(backgroundPreview);
+      panel = "";
+      backgroundPreview = null;
+    } else if (id.startsWith("bg:")) {
+      backgroundPreview = id.slice(3);
+    } else if (id.startsWith("select:")) {
+      const chosen = id.slice(7);
+      app.pet.selectAppearance(chosen === DEFAULT_APPEARANCE && panel === "pet" && app.pet.appearance === "xiaojing" ? "xiaojing" : chosen);
+      movieError = false;
+      panel = "";
+    } else if (id === "hide" || id === "show") {
+      immersive = id === "hide";
+    } else if (id === "play") playVideo();
+    else if (id === "end") closeVideo();
+    else if (id === "pause" && movie?.ready) {
+      const active = movie;
+      active.paused = !active.paused;
+      if (active.paused) active.video.pause();
+      else Promise.resolve(active.video.play()).catch(() => { if (movie === active) closeVideo(true); });
+    } else if (id === "retry") {
+      if (app.pet.appearanceError) app.pet.retryAppearance();
+      else playVideo();
+    } else if (id === "pat") app.pet.headpat();
+    else if (id === "speech") app.pet.tap();
+    else if (id === "name") app.pet.say("我叫" + whale.cycleName() + "。", 1.4);
+    else if (id === "minus" || id === "plus") {
+      whale.setScale(whale.state.scale + (id === "plus" ? 10 : -10));
+      app.pet.applyScale();
+    } else if (id === "center") app.pet.center();
+    else if (id === "hiss") app.pet.hiss(true);
+    else if (id === "sound") {
+      if (!whale.toggleMuted()) app.pet.hiss(true);
+    }
+    syncStage();
+    app.vibrate();
     app.invalidate();
   }
+
   function pointer(type, point) {
     if (!app.box) return;
     if (type === "pointerdown") {
-      switchPress = "";
-      const choice = choices().find((entry) => (0, import_chunk_TUUMTUGF.inside)(entry.rect, point));
-      if (choice) {
-        press = null;
-        app.pet.endDrag();
-        switchPress = choice.id;
-        app.invalidate();
-        return;
-      }
-      if (app.pet.appearanceLoading) return;
-      if (app.pet.appearanceError && (0, import_chunk_TUUMTUGF.inside)(loadingRect(), point)) {
-        switchPress = "retry";
-        return;
-      }
-      const panel = layout();
-      for (let i = 0; i < panel.buttons.length; i++) {
-        if ((0, import_chunk_TUUMTUGF.inside)(panel.buttons[i].rect, point)) {
-          handleButton(panel.buttons[i].id);
-          return;
-        }
-      }
-      if (app.pet.hit(point)) {
-        pressOnPet();
-        press.x = point.x;
-        press.y = point.y;
-      } else {
-        app.pet.walkTo(point.x);
-      }
-      app.invalidate();
-      return;
-    }
-    if (type === "pointermove") {
-      if (!press) return;
-      const dx = point.x - press.x;
-      const dy = point.y - press.y;
-      if (press.patted) {
-        return;
-      }
-      if (!press.dragging && Math.abs(dx) + Math.abs(dy) > DRAG_SLOP) {
-        press.dragging = true;
+      const ui = layout();
+      pressed = buttons(ui).find(b => inside(b.bounds, point))?.id || "";
+      if (pressed || panel || movie || app.pet.appearanceLoading) return;
+      if (app.pet.hit(point)) touch = {x: point.x, y: point.y, at: __douyinInteractBridgeWin.performance.now(), dragging: false, patted: false};
+      else if (inside(immersive ? ui.actor : ui.frame, point)) app.pet.walkTo(point.x);
+    } else if (type === "pointermove" && touch && !touch.patted) {
+      const d = Math.abs(point.x - touch.x) + Math.abs(point.y - touch.y);
+      if (!touch.dragging && d > DRAG_SLOP) {
+        touch.dragging = true;
         app.pet.beginDrag();
       }
-      if (press.dragging) app.pet.moveDrag(point);
-      app.invalidate();
+      if (touch.dragging) app.pet.moveDrag(point);
+    } else if (type === "pointerup" || type === "pointercancel") {
+      const id = pressed;
+      pressed = "";
+      if (type === "pointerup" && id && buttons(layout()).some(b => b.id === id && inside(b.bounds, point))) act(id);
+      if (touch?.dragging) app.pet.endDrag();
+      else if (touch && !touch.patted && type === "pointerup") app.pet.tap();
+      touch = null;
+    }
+    app.invalidate();
+  }
+
+  function renderButton(ctx, b) {
+    if (b.retry) return;
+    const bounds = b.bounds;
+    const x = midX(bounds), y = midY(bounds);
+    if (b.label) {
+      drawPanelCell(ctx, app, bounds, b.label, b.value, false);
       return;
     }
-    if (type === "pointerup" || type === "pointercancel") {
-      if (switchPress) {
-        const target = switchPress;
-        switchPress = "";
-        if (type === "pointerup") {
-          if (target === "retry" && (0, import_chunk_TUUMTUGF.inside)(loadingRect(), point)) {
-            app.pet.retryAppearance();
-          } else {
-            const choice = choices().find((entry) => entry.id === target);
-            if (choice && (0, import_chunk_TUUMTUGF.inside)(choice.rect, point)) {
-              app.pet.selectAppearance(choice.id);
-              app.vibrate();
-            }
+    if (b.avatar) {
+      const portrait = centered(bounds.left + 35, y, 60);
+      drawControl(ctx, portrait, {radius: 30});
+      const image = thumbs[app.pet.appearance]?.image;
+      if (image) {
+        ctx.save();
+        roundRect2(ctx, portrait.left, portrait.top, 60, 60, 30);
+        ctx.clip();
+        const side = image.width * 0.82;
+        ctx.drawImage(image, (image.width - side) / 2, image.height * 0.04, side, side, portrait.left, portrait.top, 60, 60);
+        ctx.restore();
+      }
+      drawIcon(ctx, "down", x + 33, y, 46);
+      return;
+    }
+    const look = b.round ? centered(x, y, 70) : b.background !== undefined || b.appearance ? bounds : drawingRect(bounds, 5);
+    const picked = panel === "pet" && b.appearance === DEFAULT_APPEARANCE
+      ? app.pet.appearance !== "rem" : b.appearance && b.appearance === app.pet.appearance;
+    const selected = picked || b.background !== undefined && backgroundPreview === b.background;
+    if (!b.plain) drawControl(ctx, look, {primary: b.primary, selected, pressed: b.id === pressed, radius: b.round ? 35 : 23});
+    if (b.background !== undefined) {
+      const tile = drawingRect(bounds, 5);
+      const image = artFor(b.background);
+      ctx.save();
+      roundRect2(ctx, tile.left, tile.top, width(tile), height(tile), 18);
+      ctx.clip();
+      if (b.background === "plain") {
+        const cell = 16;
+        ctx.fillStyle = "#F3F5F7";
+        ctx.fillRect(tile.left, tile.top, width(tile), height(tile));
+        ctx.fillStyle = "#D4DBE1";
+        for (let row = 0; row * cell < height(tile); row++) {
+          for (let x = row % 2 * cell; x < width(tile); x += cell * 2) {
+            ctx.fillRect(tile.left + x, tile.top + row * cell, cell, cell);
           }
         }
-        app.invalidate();
-        return;
+      } else if (image) drawCover(ctx, image, tile);
+      else {
+        ctx.fillStyle = "#D5E9F5";
+        ctx.fillRect(tile.left, tile.top, width(tile), height(tile));
       }
-      if (!press) return;
-      const wasDragging = press.dragging;
-      const tapped = !press.patted && !wasDragging;
-      press = null;
-      if (wasDragging) app.pet.endDrag();
-      else if (tapped) app.pet.tap();
-      app.invalidate();
+      ctx.restore();
+    } else if (b.appearance) {
+      const image = thumbs[b.appearance]?.image;
+      if (image) {
+        const scale = Math.min((width(bounds) - 20) / image.width, (height(bounds) - 14) / image.height);
+        ctx.drawImage(image, x - image.width * scale / 2, y - image.height * scale / 2, image.width * scale, image.height * scale);
+      } else drawCapsule(ctx, app, petDef(b.appearance).name, x, y, 1, width(bounds) - 8);
+    } else {
+      drawIcon(ctx, b.name, x, y, b.round ? 39 : 44, b.primary || b.id === "pause" ? "#F7FAF9" : undefined);
     }
+    if (selected) {
+      const tick = centered(bounds.right - 24, bounds.top + 23, 30);
+      drawControl(ctx, tick, {primary: true, radius: 15});
+      drawIcon(ctx, "check", midX(tick), midY(tick), 24, "#F7FAF9");
+    }
+  }
+
+  function renderVideo(ctx, frame) {
+    const {video, surface, paused} = movie;
+    if (!paused || !movie.hasFrame) {
+      video.paintTo(surface, 0, 0, 0, 0, surface.width, surface.height);
+      movie.hasFrame = true;
+    }
+    ctx.save();
+    roundRect2(ctx, frame.left, frame.top, width(frame), height(frame), 24);
+    ctx.clip();
+    drawCover(ctx, surface, frame);
+    ctx.restore();
+    if (immersive) return;
+    const left = frame.left + 14, y = frame.bottom - HIT / 2 - 6;
+    roundRect2(ctx, left, y - 33, width(frame) - 28, 66, 33);
+    ctx.fillStyle = "rgba(43,70,89,0.82)";
+    ctx.fill();
+    const start = left + 90, end = frame.right - 34;
+    const position = video.duration > 0 && Number.isFinite(video.currentTime)
+      ? Math.min(1, video.currentTime / video.duration) : 0;
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    for (const [fill, to] of [["rgba(235,244,248,0.38)", end], ["#E5F1F7", start + (end - start) * position]]) {
+      ctx.beginPath();
+      ctx.moveTo(start, y);
+      ctx.lineTo(to, y);
+      ctx.strokeStyle = fill;
+      ctx.stroke();
+    }
+    ctx.lineCap = "butt";
+  }
+  function artFor(bg) {
+    return bg === "window" ? windowArt.image : bg === "scene" ? ocean.image : null;
+  }
+  function render(ctx) {
+    const ui = layout();
+    const bg = backgroundPreview ?? app.whale.state.bg;
+    try {
+      app.pet.render(ctx, app, {
+        background: artFor(bg),
+        frame: immersive ? null : ui.frame,
+        transparent: bg === "plain",
+        quiet: !!panel || !!movie,
+        showAmbient: immersive
+      });
+      app.applyDesignTransform(ctx);
+      if (movie?.ready) renderVideo(ctx, ui.videoFrame);
+    } catch (error) {
+      if (!movie) throw error;
+      closeVideo(true);
+      return;
+    }
+    if (panel) {
+      const sheet = ui.sheet;
+      drawControl(ctx, sheet, {radius: 28});
+      ctx.fillStyle = "#C8D5DC";
+      roundRect2(ctx, midX(sheet) - 25, sheet.top + 16, 50, 5, 3);
+      ctx.fill();
+    }
+    const loading = app.pet.appearanceLoading || movie && !movie.ready;
+    const failed = app.pet.appearanceError || movieError;
+    if (loading || failed) {
+      const r = immersive ? ui.actor : ui.frame;
+      ctx.fillStyle = "rgba(241,247,255,0.62)";
+      roundRect2(ctx, r.left, r.top, width(r), height(r), 24);
+      ctx.fill();
+      drawCapsule(ctx, app, failed ? "加载失败，点击重试" : "加载中…", midX(r), midY(r), 1);
+    }
+    for (const b of buttons(ui)) renderButton(ctx, b);
+  }
+  function cancelPress() {
+    touch = null;
+    pressed = "";
+    app.pet.endDrag();
   }
   return {
     mount(hostApp) {
       app = hostApp;
+      ocean = app.loadArt("assets/scenes/ocean.jpg");
+      windowArt = app.loadArt("detail/assets/scenes/window.jpg");
+      thumbs = Object.fromEntries(Object.entries(THUMBS).map(([id, path]) => [id, app.loadArt(path)]));
       syncStage();
       app.invalidate();
     },
+    get artworkPending() {
+      const bg = app.whale.state.bg;
+      return bg === "window" ? windowArt.loading : bg === "scene" && ocean.loading;
+    },
     unmount() {
-      press = null;
-      switchPress = "";
-      app == null ? void 0 : app.pet.endDrag();
+      cancelPress();
+      if (movie) closeVideo();
     },
-    onLayout() {
-      syncStage();
+    onHide() {
+      if (movie) closeVideo();
     },
+    onLayout: syncStage,
     update(dt) {
-      app.pet.update(dt);
-      if (press && !press.dragging && !press.patted && (__douyinInteractBridgeWin.performance.now() - press.at) / 1e3 >= LONG_PRESS) {
-        press.patted = true;
+      if (!movie?.ready) app.pet.update(dt);
+      if (touch && !touch.dragging && !touch.patted && __douyinInteractBridgeWin.performance.now() - touch.at >= LONG_PRESS) {
+        touch.patted = true;
         app.pet.headpat();
-        app.invalidate();
       }
       return true;
     },
-    onPointer(type, point) {
-      pointer(type, point);
-    },
-    render(ctx) {
-      if (!app) return;
-      app.pet.render(ctx, app);
-      app.applyDesignTransform(ctx);
-      const panel = layout();
-      const hintY = headerY() + 82;
-      (0, import_chunk_TUUMTUGF.drawPanelTray)(ctx, panel.panel);
-      for (let i = 0; i < panel.buttons.length; i++) {
-        const b = panel.buttons[i];
-        (0, import_chunk_TUUMTUGF.drawPanelCell)(ctx, app, b.rect, b.label, b.value, b.active);
-      }
-      for (const choice of choices()) {
-        (0, import_chunk_TUUMTUGF.drawPanelCell)(ctx, app, choice.rect, choice.label, "", app.pet.appearance === choice.id || switchPress === choice.id);
-      }
-      (0, import_chunk_TUUMTUGF.drawCapsule)(
-        ctx,
-        app,
-        app.pet.hintText(),
-        (panel.box.left + panel.box.right) / 2,
-        hintY,
-        app.pet.hintAlpha(),
-        Math.max(120, panel.box.right - panel.box.left - 168)
-      );
-      (0, import_chunk_TUUMTUGF.drawScaleLabel)(ctx, app, app.whale.state.scale + "%", panel.box.right - PANEL_PAD - 4, hintY);
-      drawAppearanceStatus(ctx);
-    },
-    cancelPress() {
-      press = null;
-      switchPress = "";
-      app == null ? void 0 : app.pet.endDrag();
-    }
+    onPointer: pointer,
+    render,
+    cancelPress
   };
 }
 
