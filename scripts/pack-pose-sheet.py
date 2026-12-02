@@ -10,7 +10,7 @@ from PIL import Image
 
 # Match the on-stage proportions and foot anchors of the existing characters.
 CANVAS = {
-    "xiaojing-original": (256, 384, 376 / 384),
+    "xiaojing-original": (288, 384, 376 / 384),
     "xiaojing": (160, 182, 454 / 480),
     "rem": (144, 192, 439 / 480),
 }
