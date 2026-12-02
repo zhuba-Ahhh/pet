@@ -1,6 +1,6 @@
 # AI 宠物角色设定与动作手册
 
-这份手册用于给立绘、动作视频、逐帧动画和 TTS 提供角色设定。角色外形以 ai-chan-sheets 的三视图、表情、服装和道具为准。小鲸 Q 版沿用现有小站形象，本轮全身立绘直接使用 [03 号鲸鱼女仆原画](character-art/deepseek-original.png)。性格、台词和新增动作是本项目的二创设定，分镜专用道具可单独设计。 [角色图鉴](https://github.com/lmy414/ai-chan-sheets#角色图鉴) · [素材接入规范](assets.md) · [小鲸现有台词](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L257)
+这份手册用于给立绘、动作视频、逐帧动画和 TTS 提供角色设定。角色外形以 ai-chan-sheets 的三视图、表情、服装和道具为准。小鲸 Q 版沿用现有小站形象，本轮全身立绘直接使用 [03 号鲸鱼女仆原画](character-art/deepseek-original.png)。性格、台词和新增动作是本项目的二创设定，分镜专用道具可单独设计。 [角色图鉴](https://github.com/lmy414/ai-chan-sheets#角色图鉴) · [素材接入规范](assets.md) · [小鲸现有台词](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L278)
 
 | 批次 | 角色与设定板编号 |
 | --- | --- |
@@ -36,6 +36,8 @@
 | 演出 · 哼曲划水 | 她看见脚边一圈波纹，屈膝轻点水面，随着两拍哼唱画出半圆。收手站稳，最后一圈水纹散去 |
 
 ### ChatGPT 龙娘
+
+首版接入 Q 版待机、轻点接星点和「校准星仪」。原型设计署名 ZipZipPipe，Q 版基于 ai-chan-sheets 的 02 号正面设定衍生。 [来源与授权](https://github.com/lmy414/ai-chan-sheets/blob/main/版权与授权.md)
 
 **角色与性格**　爱把点子做成东西的星仪工匠。想到办法会立即试作品，发现偏差会自己停下来重调。平时从容，碰到亮起的星轨会露出一点得意。
 

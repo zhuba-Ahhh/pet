@@ -28,19 +28,22 @@ __export(detail_6VXJGZNN_exports, {
 });
 module.exports = __toCommonJS(detail_6VXJGZNN_exports);
 const {
-  PET_GROUPS, desktopShow, drawCapsule, drawControl, drawCover, drawIcon, drawPanelCell,
+  PET_GROUPS, drawCapsule, drawControl, drawCover, drawIcon, drawLoadStatus, drawPanelCell,
   inside, petDef, petGroup, roundRect2
 } = require("../../dy-web-chunks/chunk-TUUMTUGF.js");
-const desktopShows = require("./desktop-shows.js");
-for (const [id, entries] of Object.entries(desktopShows)) {
+const poseAtlases = require("./desktop-shows.js");
+for (const [id, entries] of Object.entries(poseAtlases)) {
   const pet = petDef(id);
-  for (const [slot, name, group, frames] of entries) {
-    pet.shows.push([slot, name, group]);
-    pet.anims[slot] = desktopShow(frames, 256);
+  for (const [slot, name, group, frames, atlas] of entries) {
+    pet.anims[slot] = { ...pet.anims[slot], ...atlas, frames };
+    if (group) {
+      if (!pet.shows.some(([id]) => id === slot)) pet.shows.push([slot, name, group]);
+      Object.assign(pet.anims[slot], { speed: 1, transient: true });
+    }
   }
 }
 const BACKGROUNDS = ["scene", "window", "plain"];
-const SHOW_GROUPS = ["常用", "日常", "玩耍", "吃喝", "节日", "桌面"];
+const SHOW_GROUPS = ["常用", "表情", "日常", "玩耍", "吃喝", "节日", "桌面"];
 const SHOWS_PER_PAGE = 6;
 const PET_COLUMNS = 3;
 const PETS_PER_PAGE = PET_COLUMNS * 2;
@@ -72,8 +75,6 @@ function createScene() {
   let backgroundPreview = null;
   let pressed = "";
   let touch = null;
-  let movie = null;
-  let movieError = false;
   let pendingShow = null;
   let failedShow = "";
   let showGroup = "常用";
@@ -83,8 +84,9 @@ function createScene() {
     const box = app.box || app.safe;
     const outer = drawingRect(box, 8);
     const wide = width(outer);
+    const compactShows = panel === "shows" && petDef(app.pet.appearance).shows?.length === 1;
     let modalHeight = Math.min(300, height(outer) * 0.41);
-    if (panel === "shows") modalHeight = Math.min(420, height(outer) * 0.55);
+    if (panel === "shows") modalHeight = Math.min(compactShows ? 194 : 420, height(outer) * 0.55);
     if (panel === "pet") {
       const gridHeight = HIT + PET_ROWS * (156 + GAP) + GAP + (PET_PAGES > 1 ? HIT : 0);
       modalHeight = Math.min(gridHeight, height(outer) * 0.58);
@@ -97,10 +99,10 @@ function createScene() {
     const frameBottom = Math.max(frameTop + 32, panel ? sheet.top - GAP : outer.bottom - toolbarHeight);
     const frame = rect(outer.left, frameTop, wide, frameBottom - frameTop);
     const immersiveStage = rect(outer.left, outer.top, wide, Math.max(32, height(outer) - 54));
-    const videoFrame = immersive ? outer : rect(outer.left, outer.top, wide, height(outer) - HIT - 8);
     const actor = drawingRect(immersive ? immersiveStage : frame, 10);
     actor.bottom -= Math.min(30, height(actor) * 0.12);
-    return {outer, sheet, toolbarY, frame, actor, videoFrame};
+    const loadStatus = centered(midX(frame), (immersive ? actor.top : frame.top) + 49, Math.min(268, wide - 24), 64);
+    return {outer, sheet, toolbarY, frame, actor, compactShows, loadStatus};
   }
   function syncStage() {
     stageAppearance = app.pet.appearance;
@@ -108,14 +110,16 @@ function createScene() {
   }
   function showPageData() {
     const shows = petDef(app.pet.appearance).shows || [];
-    const items = shows.filter(entry => (entry[2] || "常用") === showGroup);
+    const groups = SHOW_GROUPS.filter(group => shows.some(entry => (entry[2] || "常用") === group));
+    const selected = groups.includes(showGroup) ? showGroup : groups[0];
+    const items = shows.filter(entry => (entry[2] || "常用") === selected);
     const total = Math.max(1, Math.ceil(items.length / SHOWS_PER_PAGE));
     const page = Math.min(showPage, total - 1);
-    return {total, page, items: items.slice(page * SHOWS_PER_PAGE, (page + 1) * SHOWS_PER_PAGE)};
+    return {total, page, groups, selected, items: items.slice(page * SHOWS_PER_PAGE, (page + 1) * SHOWS_PER_PAGE)};
   }
 
   function buttons(ui) {
-    const {outer, toolbarY, frame, sheet, videoFrame} = ui;
+    const {outer, toolbarY, sheet, compactShows} = ui;
     const result = [];
     const add = (id, name, bounds, extra) => result.push({id, name, bounds, ...extra});
     function addPageControls(type, page, total) {
@@ -124,20 +128,10 @@ function createScene() {
       if (page + 1 < total) add(type + "-next", "right", centered(midX(sheet) + 120, y, HIT), {round: true});
     }
     const eye = centered(outer.right - HIT / 2 - 50, outer.bottom - HIT / 2, HIT);
-    const needsRetry = app.pet.appearanceError || movieError;
+    const needsRetry = app.pet.appearanceError;
     if (immersive) {
       add("show", "show", eye, {round: true});
-      if (!movie && needsRetry) add("retry", "", ui.actor, {retry: true});
-      return result;
-    }
-    if (movie) {
-      if (movie.ready) {
-        add("end", "close", centered(videoFrame.right - HIT / 2, videoFrame.top + HIT / 2, HIT), {round: true});
-        add("pause", movie.paused ? "play" : "pause", centered(videoFrame.left + HIT / 2 + 12, videoFrame.bottom - HIT / 2 - 6, HIT), {plain: true});
-      } else {
-        add("end", "close", centered(frame.right - HIT / 2, frame.top + HIT / 2, HIT), {round: true});
-      }
-      add("hide", "hide", eye, {round: true});
+      if (needsRetry) add("retry", "", ui.loadStatus, {retry: true});
       return result;
     }
     if (panel) {
@@ -161,18 +155,21 @@ function createScene() {
         });
         addPageControls("pets", petPage, PET_PAGES);
       } else if (panel === "shows") {
-        const {page, total, items} = showPageData();
+        const {page, total, groups, selected, items} = showPageData();
         const gap = GAP / 2;
-        const tabW = (width(sheet) - 2 * GAP - gap * (SHOW_GROUPS.length - 1)) / SHOW_GROUPS.length;
-        SHOW_GROUPS.forEach((group, i) => {
-          add("show-group:" + group, "", rect(sheet.left + GAP + i * (tabW + gap), sheet.top + 67, tabW, 60),
-            {group, selected: showGroup === group});
-        });
-        const cellW = (width(sheet) - 4 * GAP) / 3;
-        const top = sheet.top + 139;
-        const cellH = Math.min(88, (height(sheet) - 139 - HIT - GAP) / 2);
+        const tabW = Math.min(145, (width(sheet) - 2 * GAP - gap * (groups.length - 1)) / groups.length);
+        if (!compactShows) {
+          groups.forEach((group, i) => {
+            add("show-group:" + group, "", rect(sheet.left + GAP + i * (tabW + gap), sheet.top + 67, tabW, 60),
+              {group, selected: selected === group});
+          });
+        }
+        const cellW = compactShows ? Math.min(260, width(sheet) - 2 * GAP) : (width(sheet) - 4 * GAP) / 3;
+        const top = sheet.top + (compactShows ? HIT : 139);
+        const cellH = Math.min(88, compactShows ? sheet.bottom - top - GAP : (height(sheet) - 139 - HIT - GAP) / 2);
         items.forEach(([slot, title], i) => {
-          add("perform:" + slot, "", rect(sheet.left + GAP + i % 3 * (cellW + GAP),
+          const x = compactShows ? midX(sheet) - cellW / 2 : sheet.left + GAP + i % 3 * (cellW + GAP);
+          add("perform:" + slot, "", rect(x,
             top + Math.floor(i / 3) * (cellH + GAP), cellW, cellH), {
             label: title, value: pendingShow?.slot === slot ? "加载中…" : failedShow === slot ? "点击重试" : ""
           });
@@ -209,77 +206,14 @@ function createScene() {
     }
     const appearance = petDef(app.pet.appearance);
     const actions = ["pat", "speech"];
-    if (appearance.video || appearance.shows?.length) actions.push("play");
+    if (appearance.shows?.length) actions.push("play");
     actions.forEach((name, i) => {
       const w = Math.min(146, (width(outer) - (actions.length - 1) * GAP) / actions.length);
       add(name, name, centered(midX(outer) + (i - (actions.length - 1) / 2) * (w + GAP),
         outer.bottom - HIT / 2, w, HIT), {primary: name === "play"});
     });
-    if (needsRetry) add("retry", "", frame, {retry: true});
+    if (needsRetry) add("retry", "", ui.loadStatus, {retry: true});
     return result;
-  }
-
-  function closeVideo(error = false) {
-    const active = movie;
-    movie = null;
-    movieError = error;
-    if (active) {
-      immersive = active.wasImmersive;
-      __douyinInteractBridgeWin.clearTimeout(active.timeout);
-      active.video.pause();
-      if (active.video.destroy) active.video.destroy();
-      else {
-        active.video.removeAttribute("src");
-        active.video.load();
-      }
-    }
-    if (app) {
-      syncStage();
-      app.invalidate();
-    }
-  }
-  function playVideo() {
-    movieError = false;
-    let video;
-    try {
-      video = dy.createOffscreenVideo?.();
-    } catch (error) {
-      __douyinInteractBridgeWin.console.warn("[pet] 视频播放器启动失败", error);
-    }
-    if (!video) {
-      movieError = true;
-      return;
-    }
-    const playback = {video, ready: false, paused: false, wasImmersive: immersive, surface: null, timeout: null};
-    movie = playback;
-    const fail = () => { if (movie === playback) closeVideo(true); };
-    const drawable = () => {
-      if (movie !== playback || playback.ready) return;
-      playback.surface = __douyinInteractBridgeWin.document.createElement("canvas");
-      playback.surface.width = video.videoWidth || 480;
-      playback.surface.height = video.videoHeight || 832;
-      playback.ready = true;
-      __douyinInteractBridgeWin.clearTimeout(playback.timeout);
-      app.invalidate();
-    };
-    const ended = () => { if (movie === playback) closeVideo(); };
-    if (video.onCandraw) video.onCandraw(drawable);
-    else video.addEventListener("loadeddata", drawable);
-    if (video.onEnded) {
-      video.onEnded(ended);
-      video.onError(fail);
-    } else {
-      video.addEventListener("ended", ended);
-      video.addEventListener("error", fail);
-    }
-    playback.timeout = __douyinInteractBridgeWin.setTimeout(fail, 8000);
-    video.muted = app.whale.state.muted;
-    try {
-      video.src = petDef(app.pet.appearance).video;
-      Promise.resolve(video.play()).catch(fail);
-    } catch {
-      fail();
-    }
   }
 
   async function playShow(slot) {
@@ -320,20 +254,16 @@ function createScene() {
         ? whale.appearanceFor(PET_GROUPS.find(group => group.id === id.slice(4)))
         : id.slice(7);
       app.pet.selectAppearance(chosen);
-      movieError = false;
       panel = "";
     } else if (id === "pets-prev" || id === "pets-next") {
       petPage += id === "pets-prev" ? -1 : 1;
     } else if (id === "hide" || id === "show") {
       immersive = id === "hide";
     } else if (id === "play") {
-      if (petDef(app.pet.appearance).video) playVideo();
-      else {
-        failedShow = "";
-        showGroup = "常用";
-        showPage = 0;
-        panel = "shows";
-      }
+      failedShow = "";
+      showGroup = "常用";
+      showPage = 0;
+      panel = "shows";
     } else if (id.startsWith("show-group:")) {
       showGroup = id.slice(11);
       showPage = 0;
@@ -341,16 +271,8 @@ function createScene() {
       const delta = id === "shows-next" ? 1 : -1;
       showPage = showPageData().page + delta;
     } else if (id.startsWith("perform:")) void playShow(id.slice(8));
-    else if (id === "end") closeVideo();
-    else if (id === "pause" && movie?.ready) {
-      const active = movie;
-      active.paused = !active.paused;
-      if (active.paused) active.video.pause();
-      else Promise.resolve(active.video.play()).catch(() => { if (movie === active) closeVideo(true); });
-    } else if (id === "retry") {
-      if (app.pet.appearanceError) app.pet.retryAppearance();
-      else playVideo();
-    } else if (id === "pat") app.pet.headpat();
+    else if (id === "retry") app.pet.retryAppearance();
+    else if (id === "pat") app.pet.headpat();
     else if (id === "speech") app.pet.tap();
     else if (id === "name") app.pet.say("我叫" + whale.cycleName() + "。", 1.4);
     else if (id === "minus" || id === "plus") {
@@ -371,7 +293,7 @@ function createScene() {
     if (type === "pointerdown") {
       const ui = layout();
       pressed = buttons(ui).find(b => inside(b.bounds, point))?.id || "";
-      if (pressed || panel || movie || app.pet.appearanceLoading) return;
+      if (pressed || panel || app.pet.appearanceLoading) return;
       if (app.pet.hit(point)) touch = {x: point.x, y: point.y, at: __douyinInteractBridgeWin.performance.now(), dragging: false, patted: false};
       else if (inside(immersive ? ui.actor : ui.frame, point)) app.pet.walkTo(point.x);
     } else if (type === "pointermove" && touch && !touch.patted) {
@@ -478,7 +400,7 @@ function createScene() {
         ctx.restore();
       } else if (!image) drawCapsule(ctx, app, petDef(b.appearance).name, x, y, 1, width(bounds) - 8);
     } else {
-      drawIcon(ctx, b.name, x, y, b.round ? 39 : 44, b.primary || b.id === "pause" ? "#F7FAF9" : undefined);
+      drawIcon(ctx, b.name, x, y, b.round ? 39 : 44, b.primary ? "#F7FAF9" : undefined);
     }
     if (selected) {
       const tick = centered(bounds.right - 24, bounds.top + 23, 30);
@@ -487,36 +409,6 @@ function createScene() {
     }
   }
 
-  function renderVideo(ctx, frame) {
-    const {video, surface, paused} = movie;
-    if (!paused || !movie.hasFrame) {
-      video.paintTo(surface, 0, 0, 0, 0, surface.width, surface.height);
-      movie.hasFrame = true;
-    }
-    ctx.save();
-    roundRect2(ctx, frame.left, frame.top, width(frame), height(frame), 24);
-    ctx.clip();
-    drawCover(ctx, surface, frame);
-    ctx.restore();
-    if (immersive) return;
-    const left = frame.left + 14, y = frame.bottom - HIT / 2 - 6;
-    roundRect2(ctx, left, y - 33, width(frame) - 28, 66, 33);
-    ctx.fillStyle = "rgba(43,70,89,0.82)";
-    ctx.fill();
-    const start = left + 90, end = frame.right - 34;
-    const position = video.duration > 0 && Number.isFinite(video.currentTime)
-      ? Math.min(1, video.currentTime / video.duration) : 0;
-    ctx.lineWidth = 5;
-    ctx.lineCap = "round";
-    for (const [fill, to] of [["rgba(235,244,248,0.38)", end], ["#E5F1F7", start + (end - start) * position]]) {
-      ctx.beginPath();
-      ctx.moveTo(start, y);
-      ctx.lineTo(to, y);
-      ctx.strokeStyle = fill;
-      ctx.stroke();
-    }
-    ctx.lineCap = "butt";
-  }
   function artFor(bg) {
     return bg === "window" ? windowArt.image : bg === "scene" ? ocean.image : null;
   }
@@ -524,21 +416,14 @@ function createScene() {
     if (stageAppearance !== app.pet.appearance) syncStage();
     const ui = layout();
     const bg = backgroundPreview ?? app.whale.state.bg;
-    try {
-      app.pet.render(ctx, app, {
-        background: artFor(bg),
-        frame: immersive ? null : ui.frame,
-        transparent: bg === "plain",
-        quiet: !!panel || !!movie,
-        showAmbient: immersive
-      });
-      app.applyDesignTransform(ctx);
-      if (movie?.ready) renderVideo(ctx, ui.videoFrame);
-    } catch (error) {
-      if (!movie) throw error;
-      closeVideo(true);
-      return;
-    }
+    app.pet.render(ctx, app, {
+      background: artFor(bg),
+      frame: immersive ? null : ui.frame,
+      transparent: bg === "plain",
+      quiet: !!panel,
+      showAmbient: immersive
+    });
+    app.applyDesignTransform(ctx);
     if (panel) {
       const sheet = ui.sheet;
       drawControl(ctx, sheet, {radius: 28});
@@ -554,7 +439,7 @@ function createScene() {
         ctx.fillText("换宠", sheet.left + 24, sheet.top + HIT / 2 + 5);
         ctx.restore();
       }
-      if (panel === "shows" || panel === "pet" && PET_PAGES > 1) {
+      if (panel === "shows" && !ui.compactShows || panel === "pet" && PET_PAGES > 1) {
         const {page, total} = panel === "shows" ? showPageData() : {page: petPage, total: PET_PAGES};
         ctx.save();
         ctx.font = "25px " + app.font;
@@ -565,14 +450,11 @@ function createScene() {
         ctx.restore();
       }
     }
-    const loading = app.pet.appearanceLoading || movie && !movie.ready;
-    const failed = app.pet.appearanceError || movieError;
+    const loading = __douyinInteractBridgeWin.performance.now() - app.pet.appearanceLoadingAt >= 120;
+    const failed = app.pet.appearanceError;
     if (loading || failed) {
-      const r = immersive ? ui.actor : ui.frame;
-      ctx.fillStyle = "rgba(241,247,255,0.62)";
-      roundRect2(ctx, r.left, r.top, width(r), height(r), 24);
-      ctx.fill();
-      drawCapsule(ctx, app, failed ? "加载失败，点击重试" : "加载中…", midX(r), midY(r), 1);
+      const label = failed ? "加载失败，点击重试" : "正在换宠";
+      drawLoadStatus(ctx, app, ui.loadStatus, label, !failed);
     }
     for (const b of buttons(ui)) renderButton(ctx, b);
   }
@@ -600,7 +482,6 @@ function createScene() {
       cancelPress();
       pendingShow = null;
       panel = "";
-      if (movie) closeVideo();
     },
     onHide() {
       if (panel === "shows") {
@@ -608,11 +489,10 @@ function createScene() {
         panel = "";
         syncStage();
       }
-      if (movie) closeVideo();
     },
     onLayout: syncStage,
     update(dt) {
-      if (!movie?.ready) app.pet.update(dt);
+      app.pet.update(dt);
       if (touch && !touch.dragging && !touch.patted && __douyinInteractBridgeWin.performance.now() - touch.at >= LONG_PRESS) {
         touch.patted = true;
         app.pet.headpat();

@@ -324,6 +324,7 @@ var activeName = "";
 var wanted = "";
 var switching = null;
 var loadFailed = false;
+var detailLoadingAt = 0;
 var readyCalled = false;
 var paused = true;
 var last = 0;
@@ -334,18 +335,19 @@ function render() {
     active.render(ctx);
   } else {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#101218";
+    ctx.fillStyle = "#E8F2F7";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
   if (wanted !== "detail" || activeName === wanted || !box) return;
+  if (active && !loadFailed && __douyinInteractBridgeWin.performance.now() - detailLoadingAt < 120) return;
   app.applyDesignTransform(ctx);
-  ctx.fillStyle = "#101218";
-  ctx.fillRect(box.left, box.bottom - MIN_HIT, box.right - box.left, MIN_HIT);
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "28px " + font;
-  ctx.fillText(loadFailed ? "\u8BE6\u60C5\u52A0\u8F7D\u5931\u8D25\uFF0C\u70B9\u6B64\u91CD\u8BD5" : "\u6B63\u5728\u52A0\u8F7D\u8BE6\u60C5\u2026", (box.left + box.right) / 2, box.bottom - MIN_HIT / 2);
+  (0, import_chunk_TUUMTUGF.drawLoadStatus)(ctx, app, detailLoadStatus(),
+    loadFailed ? "加载失败，点击重试" : "详情加载中", !loadFailed);
+}
+function detailLoadStatus() {
+  const x = (box.left + box.right) / 2;
+  const half = Math.min(134, (box.right - box.left) / 2);
+  return {left: x - half, right: x + half, top: box.bottom - MIN_HIT, bottom: box.bottom - MIN_HIT + 64};
 }
 function markReady() {
   if (readyCalled || paused || !active || activeName !== wanted || !box) return;
@@ -379,6 +381,7 @@ function switchScene(name) {
     invalidate();
     return;
   }
+  detailLoadingAt = __douyinInteractBridgeWin.performance.now();
   switching = loadDetailModule().then(async function(mod) {
     if (mod.prepareScene) await mod.prepareScene();
     return mod.createScene;
@@ -413,7 +416,7 @@ function resize() {
   canvas.addEventListener(type, function(e) {
     const point = pointerToDesign(e);
     if (paused || !point) return;
-    if (loadFailed && wanted === "detail" && box && type === "pointerup" && point.x >= box.left && point.x <= box.right && point.y >= box.bottom - MIN_HIT && point.y <= box.bottom) {
+    if (loadFailed && wanted === "detail" && box && type === "pointerup" && (0, import_chunk_TUUMTUGF.inside)(detailLoadStatus(), point)) {
       loadFailed = false;
       switchScene(wanted);
       invalidate();
@@ -440,7 +443,7 @@ function frame(now) {
   const animating = (active == null ? void 0 : active.update) && active.update(dt) !== false;
   render();
   markReady();
-  if (animating && frameId === null) frameId = (0, __douyinInteractBridgeWin.requestAnimationFrame)(frame);
+  if ((animating || switching) && frameId === null) frameId = (0, __douyinInteractBridgeWin.requestAnimationFrame)(frame);
 }
 async function loadFont() {
   var _a;

@@ -1,0 +1,62 @@
+"""Validate the small-site product and preserve its host subpackage loader."""
+
+import argparse
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="目标 ZIP 路径")
+    output = parser.parse_args().output.resolve()
+    product = Path(__file__).resolve().parents[1] / "douyin-interact-content"
+    if output.is_relative_to(product):
+        parser.error("ZIP 需输出到运行包目录之外")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as temporary:
+        work = Path(temporary)
+        source, checked, final = (work / name for name in ("source.zip", "checked.zip", "final.zip"))
+        with ZipFile(source, "w", ZIP_DEFLATED) as archive:
+            for file in sorted(product.rglob("*")):
+                path = file.relative_to(product)
+                if not file.is_file() or file.name == ".DS_Store" or ".douyin-interact-bridge-cli" in path.parts:
+                    continue
+                if file.suffix.lower() in {".webm", ".mp4", ".mov", ".m4v"}:
+                    raise SystemExit(f"运行包使用 PNG 动作图集，请移出视频资源：{path}")
+                archive.write(file, path.as_posix())
+
+        check = subprocess.run(
+            ["douyin-interact-bridge-cli", "pack", str(source), "--out", str(checked), "--json"],
+            capture_output=True, text=True,
+        )
+        if check.returncode:
+            raise SystemExit(check.stdout.strip() or check.stderr.strip())
+        report = json.loads(check.stdout)
+        bootstrap = (product / "game.js").read_bytes()
+        # CLI pack replaces H5 game.js with a bootstrap that loads only the detail package.
+        with ZipFile(checked) as validated, ZipFile(final, "w", ZIP_DEFLATED) as archive:
+            for item in validated.infolist():
+                archive.writestr(item, bootstrap if item.filename == "game.js" else validated.read(item))
+
+        size = final.stat().st_size
+        if size > 50_000_000:
+            raise SystemExit(f"ZIP 超过 50 MB：{size} 字节")
+        with ZipFile(final) as archive:
+            invalid = archive.testzip()
+            if invalid:
+                raise SystemExit(f"ZIP 校验失败：{invalid}")
+            sizes = {"main": 0, **dict.fromkeys(
+                (entry["name"] for entry in json.loads(archive.read("game.json"))["subPackages"]), 0
+            )}
+            for item in archive.infolist():
+                name = item.filename.split("/", 1)[0]
+                sizes[name if name in sizes else "main"] += item.compress_size
+        final.replace(output)
+    print(json.dumps({"zip": str(output), "bytes": size, "packages": sizes, "warnings": report["warnings"]}))
+
+
+if __name__ == "__main__":
+    main()

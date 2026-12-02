@@ -2,7 +2,7 @@
 if (!dy) throw new Error('[dy] 请通过互动内容入口加载此模块');
 return function () {
 var __douyinInteractBridgeEnv = require("../dy-web-env.js").env;
-(function (__douyinInteractBridgeWin, __douyinInteractBridgeLoadDetail) {
+(function (__douyinInteractBridgeWin, __douyinInteractBridgeLoadPackage) {
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -30,11 +30,11 @@ __export(chunk_TUUMTUGF_exports, {
   PET_GROUPS: () => PET_GROUPS,
   createPet: () => createPet,
   createWhaleStore: () => createWhaleStore,
-  desktopShow: () => desktopShow,
   drawCapsule: () => drawCapsule,
   drawControl: () => drawControl,
   drawCover: () => drawCover,
   drawIcon: () => drawIcon,
+  drawLoadStatus: () => drawLoadStatus,
   drawPanelCell: () => drawPanelCell,
   inside: () => inside,
   petDef: () => petDef,
@@ -108,33 +108,32 @@ function createCloudProgress(snapshot, restore) {
 var DEFAULT_APPEARANCE = "xiaojing-original";
 const PET_GROUPS = [
   { id: "xiaojing", name: "小鲸", portrait: "xiaojing", appearances: [DEFAULT_APPEARANCE, "xiaojing"] },
-  { id: "rem", name: "花嫁蕾姆", portrait: "rem", appearances: ["rem"] }
+  { id: "rem", name: "花嫁蕾姆", portrait: "rem", appearances: ["rem"] },
+  { id: "white-dragon", name: "白龙娘", portrait: "white-dragon", appearances: ["white-dragon"] }
 ];
 function petGroup(appearance) {
   return PET_GROUPS.find(group => group.appearances.includes(appearance)) || PET_GROUPS[0];
-}
-function desktopShow(frames, w = 288) {
-  return { frames, w, h: w * 9 / 16, columns: 8, fps: 5, loop: false, speed: 1, fullFrame: true };
 }
 var PETS = [
   {
     id: DEFAULT_APPEARANCE,
     name: "大鲸鱼",
     thumbnail: "whale.png",
-    video: "detail/assets/video/xiaojing-original.mp4",
+    shows: [["window-idle", "窗边小憩"]],
     anchor: { x: 107 / 218, y: 380 / 384 },
     heightRatio: 0.78,
     pools: { idle: ["idle"], walk: [], drag: [], clicks: [], pats: [], smalls: [], turns: [], sleeps: [], eats: [] },
     anims: {
-      idle: { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: true, speed: 1 }
+      idle: { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: true, speed: 1 },
+      "window-idle": { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: false, speed: 1 }
     }
   },
   {
     id: "xiaojing",
     name: "\u5C0F\u9CB8",
     thumbnail: "chibi.png",
+    assetPack: "pet-xiaojing",
     anchor: { x: 0.5, y: 454 / 480 },
-    desktopCrop: [181.6, 42.68, 268.8, 304.64],
     shows: [["eat-a", "吃白饭"], ["eat-b", "吃糖葫芦"], ["flute", "吹笛子"], ["violin", "拉小提琴"], ["pet-cat", "摸猫"], ["maid-dance", "女仆舞"]],
     pools: {
       idle: ["idle"],
@@ -148,10 +147,6 @@ var PETS = [
       eats: ["eat-a", "eat-b"]
     },
     anims: {
-      flute: desktopShow(50),
-      violin: desktopShow(50),
-      "pet-cat": desktopShow(50),
-      "maid-dance": desktopShow(50),
       "idle": { frames: 10, w: 423, h: 480, fps: 10, loop: true },
       "walk": { frames: 8, w: 423, h: 480, fps: 12, loop: true },
       "drag": { frames: 6, w: 423, h: 480, fps: 10, loop: true },
@@ -180,8 +175,8 @@ var PETS = [
     id: "rem",
     name: "\u82B1\u5AC1\u857E\u59C6",
     thumbnail: "rem.png",
+    assetPack: "pet-rem",
     anchor: { x: 0.5, y: 439 / 480 },
-    desktopCrop: [197.7, 34, 243.6, 324],
     shows: [["eat-a", "吃白饭"], ["eat-b", "吃冰淇淋"], ["serve-tea", "端茶"], ["heart-hands", "比心"], ["blow-bubbles", "吹泡泡"], ["magic-flower", "变出花"]],
     pools: {
       idle: ["idle"],
@@ -195,10 +190,6 @@ var PETS = [
       eats: ["eat-a", "eat-b"]
     },
     anims: {
-      "serve-tea": desktopShow(40),
-      "heart-hands": desktopShow(40),
-      "blow-bubbles": desktopShow(40),
-      "magic-flower": desktopShow(40),
       "idle": { frames: 10, w: 360, h: 480, fps: 10, loop: true },
       "walk": { frames: 8, w: 360, h: 480, fps: 12, loop: true },
       "drag": { frames: 6, w: 360, h: 480, fps: 10, loop: true },
@@ -221,6 +212,35 @@ var PETS = [
       "sleep": { frames: 6, w: 360, h: 480, fps: 8, loop: true },
       "eat-a": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
       "eat-b": { frames: 8, w: 360, h: 480, fps: 10, loop: false }
+    }
+  },
+  {
+    id: "white-dragon",
+    name: "白龙娘",
+    thumbnail: "white-dragon.png",
+    assetPack: "pet-white-dragon",
+    anchor: { x: 0.5, y: 397 / 416 },
+    shows: [["align-stars", "校准星仪"], ["surprised", "惊讶", "表情"], ["shy", "害羞", "表情"],
+      ["proud", "得意", "表情"], ["smile", "闭眼笑", "表情"]],
+    lines: {
+      idle: ["你来得正好，我刚调完一圈。", "再调一点，应该就对上了。"],
+      tap: ["接住了。可以，先试一版。", "嗯，这回对上了。"],
+      jump: ["差一点就没接住。"],
+      pat: ["等一下，别碰到角。", "……现在可以。"],
+      drag: ["慢点，角会碰到。"]
+    },
+    pools: {
+      idle: ["idle"], walk: [], drag: [], clicks: ["catch-star"],
+      pats: ["smile"], smalls: [], turns: [], sleeps: [], eats: []
+    },
+    anims: {
+      idle: { frames: 18, w: 352, h: 416, columns: 6, fps: 8, loop: true, speed: 1 },
+      "catch-star": { frames: 6, w: 352, h: 416, columns: 3, fps: 8, loop: false, speed: 1 },
+      "align-stars": { frames: 16, w: 352, h: 416, columns: 4, fps: 7, loop: false, speed: 1 },
+      surprised: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 },
+      shy: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 },
+      proud: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 },
+      smile: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 }
     }
   }
 ];
@@ -459,7 +479,8 @@ function createPet(store, options) {
     if (bucket[slot]) return Promise.resolve(true);
     const key = charId + "/" + slot;
     if (!sheetLoads.has(key)) {
-      const loading = new Promise((resolve) => {
+      const ready = def.assetPack ? __douyinInteractBridgeLoadPackage(def.assetPack) : Promise.resolve();
+      const loading = ready.then(() => new Promise((resolve) => {
         const image = new __douyinInteractBridgeWin.Image();
         let finished = false;
         const finish = (loaded) => {
@@ -473,7 +494,10 @@ function createPet(store, options) {
         const timeout = __douyinInteractBridgeWin.setTimeout(() => finish(false), 10000);
         image.onload = () => finish(true);
         image.onerror = () => finish(false);
-        image.src = anim.src || "detail/assets/anim/" + charId + "/" + slot + ".png";
+        image.src = anim.src || def.assetPack + "/assets/anim/" + slot + ".png";
+      })).catch(error => {
+        __douyinInteractBridgeWin.console.warn("[pet] 分包读取失败", def.assetPack, error);
+        return false;
       }).finally(() => {
         sheetLoads.delete(key);
         if (onAsset) onAsset();
@@ -508,18 +532,11 @@ function createPet(store, options) {
       if (onAsset) onAsset();
       return;
     }
-    const request = { id: choice.id, save };
-    const start = __douyinInteractBridgeWin.performance.now();
+    const request = { id: choice.id, save, startedAt: __douyinInteractBridgeWin.performance.now() };
     pendingAppearance = request;
     failedAppearance = null;
     if (onAsset) onAsset();
     const loaded = await loadSlot(choice.id, choice.pools.idle[0]);
-    if (pendingAppearance !== request) return;
-    if (save) {
-      // 短暂保留蒙层，让快速解码也有明确的切换反馈。
-      const remaining = 220 - (__douyinInteractBridgeWin.performance.now() - start);
-      if (remaining > 0) await new Promise((resolve) => __douyinInteractBridgeWin.setTimeout(resolve, remaining));
-    }
     if (pendingAppearance !== request) return;
     pendingAppearance = null;
     if (loaded) {
@@ -811,42 +828,44 @@ function createPet(store, options) {
     showRequest = request;
     const loaded = await loadSlot(id, slot);
     if (showRequest !== request) {
-      if (def.anims[slot].fullFrame && showRequest?.slot !== slot) delete sheets[id][slot];
+      if (def.anims[slot].transient && showRequest?.slot !== slot) delete sheets[id][slot];
       return false;
     }
     showRequest = null;
     if (!loaded) return false;
     if (!stillWanted() || P.mode !== "detail" || id !== displayedId) {
-      if (def.anims[slot].fullFrame) delete sheets[id][slot];
+      if (def.anims[slot].transient) delete sheets[id][slot];
       return false;
     }
     beforePlay();
     center();
     if (retainedShow && (retainedShow.id !== id || retainedShow.slot !== slot)) releaseShow();
-    retainedShow = def.anims[slot].fullFrame ? request : null;
+    retainedShow = def.anims[slot].transient ? request : null;
     setState("special", slot);
     return true;
   }
   function tap() {
     const now = P.t;
+    const dialogue = pet().lines;
     if (P.lastTapAt >= 0 && now - P.lastTapAt < DOUBLE_TAP) {
       P.lastTapAt = -1;
       jump();
-      say(pick(LINES.jump), 0.9);
+      say(pick(dialogue?.jump || LINES.jump), 0.9);
       return;
     }
     P.lastTapAt = now;
     P.taps += 1;
     P.tapResetT = TAP_RESET;
-    hiss(true);
+    hiss(!dialogue);
     const lines = P.taps >= 6 ? LINES.angry : P.taps >= 3 ? LINES.tap2 : LINES.tap;
-    say(P.taps === 1 ? "\u54C8\u2014\u2014\uFF01" : pick(lines), 1.4);
+    say(dialogue ? pick(dialogue.tap) : P.taps === 1 ? LINES.tap[0] : pick(lines), 1.4);
   }
   function headpat() {
     if (P.dragging) return;
     setState("happy");
-    say(LINES.pat[0], 0.9);
-    P.nextSay = { t: 0.9, text: LINES.pat[1], ttl: 1.6 };
+    const lines = pet().lines?.pat || LINES.pat;
+    say(lines[0], 0.9);
+    P.nextSay = { t: 0.9, text: lines[1], ttl: 1.6 };
     quiet();
   }
   function beginDrag() {
@@ -854,7 +873,7 @@ function createPet(store, options) {
     P.walkTo = null;
     hiss(false);
     setState("drag");
-    say(pick(LINES.drag), 1.5);
+    say(pick(pet().lines?.drag || LINES.drag), 1.5);
   }
   function moveDrag(point) {
     if (!P.dragging) return;
@@ -886,8 +905,9 @@ function createPet(store, options) {
   }
   function idleTick() {
     if (P.quietT < 4 || P.dragging || P.state !== "idle") return;
-    if (displayedId === DEFAULT_APPEARANCE) {
-      say(pick(LINES.idle), 3, true);
+    const lines = pet().lines?.idle;
+    if (displayedId === DEFAULT_APPEARANCE || lines) {
+      say(pick(lines || LINES.idle), 3, true);
       return;
     }
     if (P.quietT > 50 && Math.random() < 0.5) {
@@ -918,7 +938,7 @@ function createPet(store, options) {
     const animReady = !!(anim && sheetOf(P.animName));
     if (anim) P.animT += dt * (anim.speed || MOTION_SPEED);
     if (animReady && P.action) {
-      if (!anim.loop && P.animT >= anim.frames / anim.fps && P.state !== "idle") {
+      if (!anim.loop && P.animT >= (anim.duration ?? anim.frames / anim.fps) && P.state !== "idle") {
         if (retainedShow?.slot === P.action) releaseShow();
         setState("idle");
       }
@@ -1226,16 +1246,14 @@ function createPet(store, options) {
     ctx.translate(-ox, -oy);
     if (sheet) {
       const raw = Math.floor(P.animT * anim.fps);
-      const idx = anim.loop ? raw % anim.frames : Math.min(anim.frames - 1, raw);
-      const columns = anim.columns || anim.frames;
-      let target = s;
-      if (anim.fullFrame) {
-        const [x, y, w, h] = pet().desktopCrop;
-        const sx = s.w / w;
-        const sy = s.h / h;
-        target = {left: s.left - x * sx, top: s.top - y * sy, w: 640 * sx, h: 360 * sy};
+      let idx = anim.loop ? raw % anim.frames : Math.min(anim.frames - 1, raw);
+      if (anim.frameStarts) {
+        const time = anim.loop ? P.animT % anim.duration : P.animT;
+        const next = anim.frameStarts.findIndex(start => start > time);
+        idx = next === -1 ? anim.frames - 1 : Math.max(0, next - 1);
       }
-      ctx.drawImage(sheet, idx % columns * anim.w, Math.floor(idx / columns) * anim.h, anim.w, anim.h, target.left, target.top, target.w, target.h);
+      const columns = anim.columns || anim.frames;
+      ctx.drawImage(sheet, idx % columns * anim.w, Math.floor(idx / columns) * anim.h, anim.w, anim.h, s.left, s.top, s.w, s.h);
       drawnFrame = idx;
     } else {
       drawFallback(ctx, s.left, s.top, s.w, s.h);
@@ -1405,6 +1423,9 @@ function createPet(store, options) {
     get appearanceLoading() {
       return pendingAppearance?.id ?? null;
     },
+    get appearanceLoadingAt() {
+      return pendingAppearance?.startedAt ?? Infinity;
+    },
     get appearanceError() {
       return failedAppearance?.id ?? null;
     },
@@ -1497,6 +1518,28 @@ function drawControl(ctx, rect, { primary = false, selected = false, pressed = f
   if (!primary) {
     ctx.lineWidth = selected ? 3 : 1.5;
     ctx.strokeStyle = selected ? "#2F5067" : "#C8D5DC";
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawLoadStatus(ctx, app, rect, label, loading) {
+  const x = (rect.left + rect.right) / 2;
+  const y = (rect.top + rect.bottom) / 2;
+  const offset = loading ? 24 : 0;
+  drawControl(ctx, rect, {radius: 32});
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "26px " + app.font;
+  ctx.fillStyle = "#324C60";
+  ctx.fillText(label, x + offset, y, rect.right - rect.left - 32 - offset * 2);
+  if (loading) {
+    const start = __douyinInteractBridgeWin.performance.now() / 140;
+    ctx.beginPath();
+    ctx.arc(x - 77, y, 10, start, start + Math.PI * 1.4);
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#50788F";
     ctx.stroke();
   }
   ctx.restore();
@@ -1612,7 +1655,7 @@ function inside(rect, point) {
   return point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom;
 }
 
-}).call(this, __douyinInteractBridgeEnv.win, __douyinInteractBridgeEnv.loadDetail);
+}).call(this, __douyinInteractBridgeEnv.win, __douyinInteractBridgeEnv.loadSubpackage);
 
 };
 })(void 0, (typeof GameGlobal !== 'undefined' && GameGlobal || globalThis).dy).call(this);

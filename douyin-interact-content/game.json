@@ -7,6 +7,18 @@
     {
       "name": "detail",
       "root": "detail/"
+    },
+    {
+      "name": "pet-xiaojing",
+      "root": "pet-xiaojing/"
+    },
+    {
+      "name": "pet-rem",
+      "root": "pet-rem/"
+    },
+    {
+      "name": "pet-white-dragon",
+      "root": "pet-white-dragon/"
     }
   ]
 }
