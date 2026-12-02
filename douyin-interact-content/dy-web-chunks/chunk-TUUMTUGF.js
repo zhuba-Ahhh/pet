@@ -114,15 +114,27 @@ const PET_GROUPS = [
 function petGroup(appearance) {
   return PET_GROUPS.find(group => group.appearances.includes(appearance)) || PET_GROUPS[0];
 }
+const XIAOJING_POOLS = {
+  idle: ["idle"],
+  walk: ["walk"],
+  drag: ["drag"],
+  clicks: ["click-a", "click-b", "click-c", "click-d", "click-e"],
+  pats: ["pat-a", "pat-b"],
+  smalls: ["small-a", "small-b", "small-c", "small-d", "small-e", "small-f", "small-g", "small-h"],
+  turns: ["turn"],
+  sleeps: ["sleep"],
+  eats: ["eat-a", "eat-b"]
+};
 var PETS = [
   {
     id: DEFAULT_APPEARANCE,
     name: "大鲸鱼",
     thumbnail: "whale.png",
-    shows: [["window-idle", "窗边小憩"]],
+    assetPack: "pet-xiaojing-original",
+    shows: [["window-idle", "窗边小憩"], ["small-d", "提裙行礼"], ["click-d", "挥挥手"], ["small-g", "摇扇纳凉"], ["eat-a", "吃白饭"], ["eat-b", "吃糖葫芦"]],
     anchor: { x: 107 / 218, y: 380 / 384 },
     heightRatio: 0.78,
-    pools: { idle: ["idle"], walk: [], drag: [], clicks: [], pats: [], smalls: [], turns: [], sleeps: [], eats: [] },
+    pools: XIAOJING_POOLS,
     anims: {
       idle: { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: true, speed: 1 },
       "window-idle": { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: false, speed: 1 }
@@ -135,17 +147,7 @@ var PETS = [
     assetPack: "pet-xiaojing",
     anchor: { x: 0.5, y: 454 / 480 },
     shows: [["eat-a", "吃白饭"], ["eat-b", "吃糖葫芦"], ["flute", "吹笛子"], ["violin", "拉小提琴"], ["pet-cat", "摸猫"], ["maid-dance", "女仆舞"]],
-    pools: {
-      idle: ["idle"],
-      walk: ["walk"],
-      drag: ["drag"],
-      clicks: ["click-a", "click-b", "click-c", "click-d", "click-e"],
-      pats: ["pat-a", "pat-b"],
-      smalls: ["small-a", "small-b", "small-c", "small-d", "small-e", "small-f", "small-g", "small-h"],
-      turns: ["turn"],
-      sleeps: ["sleep"],
-      eats: ["eat-a", "eat-b"]
-    },
+    pools: XIAOJING_POOLS,
     anims: {
       "idle": { frames: 10, w: 423, h: 480, fps: 10, loop: true },
       "walk": { frames: 8, w: 423, h: 480, fps: 12, loop: true },
@@ -479,7 +481,10 @@ function createPet(store, options) {
     if (bucket[slot]) return Promise.resolve(true);
     const key = charId + "/" + slot;
     if (!sheetLoads.has(key)) {
-      const ready = def.assetPack ? __douyinInteractBridgeLoadPackage(def.assetPack) : Promise.resolve();
+      // The package probe reads local asset paths directly.
+      const ready = !anim.src && def.assetPack
+        ? Promise.resolve().then(() => __douyinInteractBridgeLoadPackage?.(def.assetPack))
+        : Promise.resolve();
       const loading = ready.then(() => new Promise((resolve) => {
         const image = new __douyinInteractBridgeWin.Image();
         let finished = false;
@@ -603,7 +608,12 @@ function createPet(store, options) {
     P.dragging = false;
     applyScale();
     if (modeChanged) {
-      if (P.mode === "feed") releaseShow();
+      if (P.mode === "feed") {
+        releaseShow();
+        P.walkTo = null;
+        P.vy = 0;
+        setState("idle");
+      }
       pendingAppearance = null;
       failedAppearance = null;
       void showAppearance(P.mode === "feed" ? DEFAULT_APPEARANCE : store.state.character);
@@ -906,7 +916,7 @@ function createPet(store, options) {
   function idleTick() {
     if (P.quietT < 4 || P.dragging || P.state !== "idle") return;
     const lines = pet().lines?.idle;
-    if (displayedId === DEFAULT_APPEARANCE || lines) {
+    if (P.mode === "feed" || lines) {
       say(pick(lines || LINES.idle), 3, true);
       return;
     }
@@ -1222,16 +1232,17 @@ function createPet(store, options) {
     ctx.fill();
     ctx.restore();
   }
-  function characterRect() {
+  function characterRect(anim) {
     const s = size();
-    const anchor = pet().anchor;
+    const anchor = anim?.anchor || pet().anchor;
+    if (anim?.anchor) s.w = s.h * anim.w / anim.h;
     return { ...s, left: P.x - s.w * anchor.x, top: P.y + s.h / 2 - s.h * anchor.y };
   }
   function drawCharacter(ctx) {
-    const s = characterRect();
     const idleSlot = pet().pools.idle[0];
     const slot = sheetOf(P.animName) ? P.animName : idleSlot;
     const anim = animOf(slot);
+    const s = characterRect(anim);
     const sheet = sheetOf(slot);
     const m = sheet && P.state !== "land" && P.state !== "drag" ? identityMotion() : motion();
     const ox = P.x;
@@ -1240,7 +1251,8 @@ function createPet(store, options) {
     ctx.translate(ox, oy);
     ctx.rotate(m.rot * Math.PI / 180);
     ctx.translate(0, m.dy * s.h);
-    ctx.scale(m.scX, m.scY);
+    const direction = anim?.faceWalk && P.walkTo != null && P.walkTo < P.x ? -1 : 1;
+    ctx.scale(m.scX * direction, m.scY);
     ctx.rotate(m.tiltRot * Math.PI / 180);
     ctx.translate(m.tiltDx, 0);
     ctx.translate(-ox, -oy);

@@ -6,7 +6,7 @@
 
 ## 运行素材
 
-小鲸 Q 版 114 条、花嫁蕾姆 75 条，均为 8 帧透明 PNG 并按角色分包。动作 ID、名称、分类与取帧配置见[详情动作清单](../douyin-interact-content/detail/dy-web-chunks/desktop-shows.js)。详情点选演出后解码对应图集，播放完成后释放。Feed 主包只带大鲸鱼的 [待机 PNG](../douyin-interact-content/assets/anim/xiaojing-original/idle.png)，详情页的「窗边小憩」复用这张图集。
+小鲸 Q 版 114 条、花嫁蕾姆 75 条，均为 8 帧透明 PNG 并按角色分包。动作 ID、名称、分类与取帧配置见[详情动作清单](../douyin-interact-content/detail/dy-web-chunks/desktop-shows.js)。详情点选演出后解码对应图集，播放完成后释放。Feed 主包只带大鲸鱼的 [待机 PNG](../douyin-interact-content/assets/anim/xiaojing-original/idle.png)，详情页的「窗边小憩」复用这张图集。 大鲸鱼原画版的 21 条交互图集使用豆包 Seedream 5.5，进入详情后从独立分包加载。走路和转身为 12 帧，其余交互动作为 6 或 8 帧。
 
 旧桌面动作的参考与源视频位于独立桌面仓库。小站的制作、打包与运行只读取本仓库的角色参考和 PNG 图集。 [桌面插件仓库](https://github.com/zhuba-Ahhh/dsh-pet)
 

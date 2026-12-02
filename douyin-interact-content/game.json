@@ -9,6 +9,10 @@
       "root": "detail/"
     },
     {
+      "name": "pet-xiaojing-original",
+      "root": "pet-xiaojing-original/"
+    },
+    {
       "name": "pet-xiaojing",
       "root": "pet-xiaojing/"
     },
