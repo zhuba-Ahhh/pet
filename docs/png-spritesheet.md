@@ -4,7 +4,7 @@
 
 ## 准备参考和分镜
 
-- 大鲸鱼原画版用[原画定稿](character-art/deepseek-original.png)，小鲸 Q 版用[小鲸定稿](character-art/xiaojing-chibi-reference.png)。花嫁蕾姆用[蕾姆定稿](character-art/rem-bridal-reference.png)。其他形象从[角色与动作手册](character-guide.md)选取对应参考。
+- 大鲸鱼原画版用[原画定稿](character-art/deepseek-original.png)，喔鲸鲸 Q 版用[喔鲸鲸定稿](character-art/xiaojing-chibi-reference.png)。花嫁蕾姆用[蕾姆定稿](character-art/rem-bridal-reference.png)。其他形象从[角色与动作手册](character-guide.md)选取对应参考。
 - 给每条动作写起势、主动作、收势。指定持有什么道具、在哪一帧出现和收起。循环动作的尾帧要自然接回首帧。
 - 短表情可用 6 帧，手势可用 8 帧，步态、转身等需要更多过渡时用 12 帧或更多。按动作指定列数与行数。用下方模板生成，保留角色设定、每帧位置和动作描述。
 
@@ -28,7 +28,7 @@ python scripts/pack-pose-sheet.py /tmp/model-pose.png /tmp/juggle.png \
   --pet xiaojing --holds 300 140 150 160 150 180 380 500
 ```
 
-脚本输出 `juggle.png` 和 `juggle.json`。大鲸鱼原画版的新图集每格 288 × 384，为侧身、发梢和尾巴留出空间。小鲸 Q 版为 160 × 182，花嫁蕾姆为 144 × 192。整段共用裁切范围和缩放值。用 `--grid 3 2` 或 `--grid 4 3` 设置格子排布，省略时为 4 列 × 2 行。`--holds` 按帧顺序提供毫秒值，与格数一一对应。循环动作加 `--loop`。
+脚本输出 `juggle.png` 和 `juggle.json`。大鲸鱼原画版的新图集每格 288 × 384，为侧身、发梢和尾巴留出空间。喔鲸鲸 Q 版为 160 × 182，花嫁蕾姆为 144 × 192，龙娘为 352 × 416。整段共用裁切范围和缩放值。用 `--grid 3 2` 或 `--grid 4 3` 设置格子排布，省略时为 4 列 × 2 行。`--holds` 按帧顺序提供毫秒值，与格数一一对应。循环动作加 `--loop`。
 
 ## 接入与验收
 

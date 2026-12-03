@@ -1,5 +1,15 @@
 // Pose sheets packed by scripts/pack-pose-sheet.py.
 module.exports = {
+  "white-dragon": [
+    ["walk", "提裙碎步", null, 12, {"w": 352, "h": 416, "columns": 4, "fps": 11.11111111111111, "loop": true, "duration": 1.08, "frameStarts": [0.0, 0.09, 0.18, 0.27, 0.36, 0.45, 0.54, 0.63, 0.72, 0.81, 0.9, 0.99], "speed": 1, "faceWalk": true}],
+    ["drag", "提起悬空", null, 8, {"w": 352, "h": 416, "columns": 4, "fps": 9.090909090909092, "loop": true, "duration": 0.88, "frameStarts": [0.0, 0.11, 0.22, 0.33, 0.44, 0.55, 0.66, 0.77], "speed": 1}],
+    ["guard-horns", "护角", null, 6, {"w": 352, "h": 416, "columns": 3, "fps": 5.797101449275363, "loop": false, "duration": 1.035, "frameStarts": [0.0, 0.13, 0.245, 0.445, 0.685, 0.845], "speed": 1}],
+    ["curious-tilt", "疑惑歪头", "表情", 6, {"w": 352, "h": 416, "columns": 3, "fps": 5.607476635514018, "loop": false, "duration": 1.07, "frameStarts": [0.0, 0.16, 0.28, 0.46, 0.72, 0.88], "speed": 1}],
+    ["sleepy-yawn", "犯困哈欠", "表情", 6, {"w": 352, "h": 416, "columns": 3, "fps": 5.0, "loop": false, "duration": 1.2, "frameStarts": [0.0, 0.15, 0.33, 0.55, 0.83, 1.0], "speed": 1}],
+    ["stretch-wings", "舒展双翼", null, 8, {"w": 352, "h": 416, "columns": 4, "fps": 4.678362573099415, "loop": false, "duration": 1.71, "frameStarts": [0.0, 0.2, 0.32, 0.49, 0.77, 1.11, 1.32, 1.47], "speed": 1}],
+    ["read-star-map", "翻看星图", null, 8, {"w": 352, "h": 416, "columns": 4, "fps": 4.123711340206186, "loop": false, "duration": 1.94, "frameStarts": [0.0, 0.22, 0.43, 0.65, 0.91, 1.21, 1.51, 1.69], "speed": 1}],
+    ["sip-tea", "喝一口茶", "吃喝", 8, {"w": 352, "h": 416, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.2, 0.38, 0.61, 0.86, 1.13, 1.37, 1.56], "speed": 1}]
+  ],
   "xiaojing-original": [
     ["walk", "提裙小步走", null, 12, {"w": 288, "h": 384, "columns": 4, "fps": 17.991004497751124, "loop": true, "duration": 0.667, "frameStarts": [0.0, 0.056, 0.111, 0.167, 0.222, 0.278, 0.334, 0.389, 0.445, 0.5, 0.556, 0.611], "anchor": {"x": 0.5, "y": 0.9791666666666666}, "faceWalk": true}],
     ["drag", "被提起", null, 8, {"w": 288, "h": 384, "columns": 4, "fps": 13.333333333333334, "loop": true, "duration": 0.6, "frameStarts": [0.0, 0.075, 0.15, 0.225, 0.3, 0.375, 0.45, 0.525], "anchor": {"x": 0.5, "y": 0.9791666666666666}}],

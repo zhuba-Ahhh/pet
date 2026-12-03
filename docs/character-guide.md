@@ -1,15 +1,15 @@
 # AI 宠物角色设定与动作手册
 
-这份手册用于给立绘、动作视频、逐帧动画和 TTS 提供角色设定。角色外形以 ai-chan-sheets 的三视图、表情、服装和道具为准。小鲸 Q 版沿用现有小站形象，本轮全身立绘直接使用 [03 号鲸鱼女仆原画](character-art/deepseek-original.png)。性格、台词和新增动作是本项目的二创设定，分镜专用道具可单独设计。 [角色图鉴](https://github.com/lmy414/ai-chan-sheets#角色图鉴) · [素材接入规范](assets.md) · [小鲸现有台词](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L278)
+这份手册用于给立绘、动作视频、逐帧动画和 TTS 提供角色设定。角色外形以 ai-chan-sheets 的三视图、表情、服装和道具为准。喔鲸鲸 Q 版沿用现有小站形象，本轮全身立绘直接使用 [03 号鲸鱼女仆原画](character-art/deepseek-original.png)。性格、台词和新增动作是本项目的二创设定，分镜专用道具可单独设计。 [角色图鉴](https://github.com/lmy414/ai-chan-sheets#角色图鉴) · [素材接入规范](assets.md) · [小鲸现有台词](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L278)
 
 | 批次 | 角色与设定板编号 |
 | --- | --- |
-| 首版 | DeepSeek 小鲸（03）、ChatGPT 白龙娘（02） |
+| 首版 | DeepSeek 喔鲸鲸（03）、ChatGPT 龙娘（02） |
 | 第二批 | Claude（11）、Gemini（10） |
 | 后续 | GLM 阔耳狐娘（01）、Qwen（05）、Kimi（06）、MiniMax（08）、Grok（09） |
 | 图鉴扩展 | 文心一言（04）、豆包 Seed（07）、MiMo（15、16）、LongCat（17）、Mistral（18）、Muse（19） |
 
-12 系列冬装、13 号 GPT Q 版和 14 号 DeepSeek 工作服是造型条目。首期白龙娘 Q 版从 02 号设定板衍生，相关待确认授权的变体另行评估。 [图集授权记录](https://github.com/lmy414/ai-chan-sheets/blob/main/版权与授权.md)
+12 系列冬装、13 号 GPT Q 版和 14 号 DeepSeek 工作服是造型条目。首期龙娘 Q 版从 02 号设定板衍生，相关待确认授权的变体另行评估。 [图集授权记录](https://github.com/lmy414/ai-chan-sheets/blob/main/版权与授权.md)
 
 ## 给生成模型的素材单
 
@@ -20,11 +20,11 @@
 
 ## 首版
 
-### DeepSeek 小鲸
+### DeepSeek 喔鲸鲸
 
 **角色与性格**　住在桌边的鲸鱼娘，喜欢白饭和安静发呆，熟了会主动找人陪。突然被打扰会吓一跳，接着装作不在意。表达关心偏生活化，会问你吃了没、手边的水凉没凉。
 
-**造型锚点**　沿用小站小鲸的深蓝长卷发、蓝眼、鲸鳍耳、白色头饰、海军蓝女仆裙和白围裙上的小鲸图案。待机时双手自然垂下，耳鳍和围裙是缩小后优先保留的轮廓。
+**造型锚点**　沿用小站喔鲸鲸的深蓝长卷发、蓝眼、鲸鳍耳、白色头饰、海军蓝女仆裙和白围裙上的小鲸图案。待机时双手自然垂下，耳鳍和围裙是缩小后优先保留的轮廓。
 
 **口癖与声线**　「哼……」「喂，」「……还行。」句前略停，短句偏轻，急了语速变快。待机「午饭吃了吗？我刚才想起来问。」｜摸头「……哼，还行。可以再一下。」｜喂食「是白饭啊。那我就吃一口。」
 

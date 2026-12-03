@@ -107,9 +107,9 @@ function createCloudProgress(snapshot, restore) {
 }
 var DEFAULT_APPEARANCE = "xiaojing-original";
 const PET_GROUPS = [
-  { id: "xiaojing", name: "小鲸", portrait: "xiaojing", appearances: [DEFAULT_APPEARANCE, "xiaojing"] },
+  { id: "xiaojing", name: "喔鲸鲸", portrait: "xiaojing", appearances: [DEFAULT_APPEARANCE, "xiaojing"] },
   { id: "rem", name: "花嫁蕾姆", portrait: "rem", appearances: ["rem"] },
-  { id: "white-dragon", name: "白龙娘", portrait: "white-dragon", appearances: ["white-dragon"] }
+  { id: "white-dragon", name: "龙娘", portrait: "white-dragon", appearances: ["white-dragon"] }
 ];
 function petGroup(appearance) {
   return PET_GROUPS.find(group => group.appearances.includes(appearance)) || PET_GROUPS[0];
@@ -142,7 +142,7 @@ var PETS = [
   },
   {
     id: "xiaojing",
-    name: "\u5C0F\u9CB8",
+    name: "喔鲸鲸",
     thumbnail: "chibi.png",
     assetPack: "pet-xiaojing",
     anchor: { x: 0.5, y: 454 / 480 },
@@ -218,12 +218,14 @@ var PETS = [
   },
   {
     id: "white-dragon",
-    name: "白龙娘",
+    name: "龙娘",
     thumbnail: "white-dragon.png",
     assetPack: "pet-white-dragon",
     anchor: { x: 0.5, y: 397 / 416 },
-    shows: [["align-stars", "校准星仪"], ["surprised", "惊讶", "表情"], ["shy", "害羞", "表情"],
-      ["proud", "得意", "表情"], ["smile", "闭眼笑", "表情"]],
+    shows: [
+      ["align-stars", "校准星仪"], ["stretch-wings", "舒展双翼"], ["read-star-map", "翻看星图"], ["guard-horns", "护角"],
+      ["surprised", "惊讶", "表情"], ["shy", "害羞", "表情"], ["proud", "得意", "表情"], ["smile", "闭眼笑", "表情"]
+    ],
     lines: {
       idle: ["你来得正好，我刚调完一圈。", "再调一点，应该就对上了。"],
       tap: ["接住了。可以，先试一版。", "嗯，这回对上了。"],
@@ -232,8 +234,8 @@ var PETS = [
       drag: ["慢点，角会碰到。"]
     },
     pools: {
-      idle: ["idle"], walk: [], drag: [], clicks: ["catch-star"],
-      pats: ["smile"], smalls: [], turns: [], sleeps: [], eats: []
+      idle: ["idle"], walk: ["walk"], drag: ["drag"], clicks: ["catch-star"],
+      pats: ["smile", "guard-horns"], smalls: [], turns: [], sleeps: [], eats: []
     },
     anims: {
       idle: { frames: 18, w: 352, h: 416, columns: 6, fps: 8, loop: true, speed: 1 },
@@ -253,7 +255,7 @@ function petDef(id) {
   return PETS[0];
 }
 var ASPECT = 760 / 976;
-var PRESET_NAMES = ["\u5C0F\u9CB8", "\u9CB8\u5B9D", "\u6CE1\u6CE1", "\u56E2\u5B50"];
+var PRESET_NAMES = ["喔鲸鲸", "\u9CB8\u5B9D", "\u6CE1\u6CE1", "\u56E2\u5B50"];
 var MIN_SCALE = 60;
 var MAX_SCALE = 220;
 // 角色动作统一降至 0.6 倍速，互动和提示仍按真实时间计时。
