@@ -108,8 +108,8 @@ function createCloudProgress(snapshot, restore) {
 var DEFAULT_APPEARANCE = "xiaojing-original";
 const PET_GROUPS = [
   { id: "xiaojing", name: "喔鲸鲸", portrait: "xiaojing", appearances: [DEFAULT_APPEARANCE, "xiaojing"] },
-  { id: "rem", name: "花嫁蕾姆", portrait: "rem", appearances: ["rem"] },
-  { id: "white-dragon", name: "龙娘", portrait: "white-dragon", appearances: ["white-dragon"] }
+  { id: "rem", name: "花嫁蕾姆", nickname: "蕾姆", portrait: "rem", appearances: ["rem"] },
+  { id: "white-dragon", name: "龙娘", nickname: "小白龙", portrait: "white-dragon", appearances: ["white-dragon"] }
 ];
 function petGroup(appearance) {
   return PET_GROUPS.find(group => group.appearances.includes(appearance)) || PET_GROUPS[0];
@@ -129,6 +129,7 @@ var PETS = [
   {
     id: DEFAULT_APPEARANCE,
     name: "大鲸鱼",
+    styleLabel: "原画",
     thumbnail: "whale.png",
     assetPack: "pet-xiaojing-original",
     shows: [["window-idle", "窗边小憩"], ["small-d", "提裙行礼"], ["click-d", "挥挥手"], ["small-g", "摇扇纳凉"], ["eat-a", "吃白饭"], ["eat-b", "吃糖葫芦"]],
@@ -143,6 +144,7 @@ var PETS = [
   {
     id: "xiaojing",
     name: "喔鲸鲸",
+    styleLabel: "Q 版",
     thumbnail: "chibi.png",
     assetPack: "pet-xiaojing",
     anchor: { x: 0.5, y: 454 / 480 },
@@ -329,15 +331,25 @@ function easeOutBack(p) {
   return 1 + (c + 1) * k * k * k + c * k * k;
 }
 function createWhaleStore(onRestore) {
-  const state = { name: PRESET_NAMES[0], scale: 100, bg: "window", muted: false, character: PETS[0].id };
+  const state = { scale: 100, bg: "window", muted: false, character: PETS[0].id };
+  const nicknames = new Map();
   const appearances = new Map();
   let choseAppearance = false;
   let choseBackground = false;
+  function namesFor(group) {
+    if (group.id === "xiaojing") return PRESET_NAMES;
+    return group.nickname ? [group.name, group.nickname] : [group.name];
+  }
+  function nicknameFor(id) {
+    const group = petGroup(id);
+    return nicknames.get(group.id) || group.name;
+  }
   const cloud = createCloudProgress(
     function() {
       return {
         v: 2,
-        name: state.name,
+        name: nicknameFor("xiaojing"),
+        nicknames: Object.fromEntries(nicknames),
         scale: state.scale,
         bg: state.bg,
         muted: state.muted,
@@ -347,22 +359,26 @@ function createWhaleStore(onRestore) {
     },
     function(record) {
       if (!record || typeof record !== "object") throw new Error("\u5B58\u6863\u683C\u5F0F\u4E0D\u5BF9");
-      const name = PRESET_NAMES.indexOf(record.name) >= 0 ? record.name : state.name;
+      let nicknameChanged = false;
       const scale = Number.isFinite(record.scale) ? clamp(Math.round(record.scale), MIN_SCALE, MAX_SCALE) : state.scale;
       const bg = !choseBackground && ["scene", "plain", "window"].includes(record.bg) ? record.bg : state.bg;
       const muted = record.muted === true;
       const restored = petDef(record.character).id;
       const restoredGroup = petGroup(restored).id;
       for (const group of PET_GROUPS) {
+        const nickname = record.nicknames?.[group.id] ?? (group.id === "xiaojing" ? record.name : undefined);
+        if (!nicknames.has(group.id) && namesFor(group).includes(nickname)) {
+          nicknames.set(group.id, nickname);
+          nicknameChanged ||= nickname !== group.name;
+        }
         if (appearances.has(group.id)) continue;
         const saved = group.id === restoredGroup ? restored : record.appearances?.[group.id];
         if (group.appearances.includes(saved)) appearances.set(group.id, saved);
       }
       const character = choseAppearance ? state.character : restored;
-      if (name === state.name && scale === state.scale && bg === state.bg && muted === state.muted && character === state.character) {
+      if (!nicknameChanged && scale === state.scale && bg === state.bg && muted === state.muted && character === state.character) {
         return;
       }
-      state.name = name;
       state.scale = scale;
       state.bg = bg;
       state.muted = muted;
@@ -376,11 +392,15 @@ function createWhaleStore(onRestore) {
     get pet() {
       return petDef(state.character);
     },
-    cycleName() {
-      const i = PRESET_NAMES.indexOf(state.name);
-      state.name = PRESET_NAMES[(i + 1) % PRESET_NAMES.length];
+    nicknameFor,
+    cycleName(id) {
+      const group = petGroup(id);
+      const options = namesFor(group);
+      const index = options.indexOf(nicknameFor(id));
+      const next = options[(index + 1) % options.length];
+      nicknames.set(group.id, next);
       cloud.changed();
-      return state.name;
+      return next;
     },
     setAppearance(id) {
       choseAppearance = true;
@@ -578,7 +598,7 @@ function createPet(store, options) {
   }
   function size() {
     const aspect = charAspect();
-    const baseH = Math.min(stage.h * (pet().heightRatio || 0.62), stage.w * 0.9 / aspect, 780);
+    const baseH = Math.min((stage.preferredHeight || stage.h) * (pet().heightRatio || 0.62), stage.w * 0.9 / aspect, 780);
     const h = Math.min(baseH * store.state.scale / 100, stage.w * 0.94 / aspect, stage.h * 0.86);
     return { h, w: h * aspect };
   }
@@ -604,6 +624,7 @@ function createPet(store, options) {
     stage.bottom = rect.bottom;
     stage.w = Math.max(1, stage.right - stage.left);
     stage.h = Math.max(1, stage.bottom - stage.top);
+    stage.preferredHeight = rect.preferredHeight;
     const modeChanged = mode && mode !== P.mode;
     P.mode = mode || P.mode;
     P.hasStage = true;
