@@ -28,7 +28,7 @@ __export(detail_6VXJGZNN_exports, {
 });
 module.exports = __toCommonJS(detail_6VXJGZNN_exports);
 const {
-  PET_GROUPS, drawCapsule, drawControl, drawCover, drawIcon, drawLoadStatus, drawPanelCell,
+  PET_GROUPS, drawControl, drawCover, drawIcon, drawLoadStatus, drawPanelCell,
   inside, petDef, petGroup, roundRect2
 } = require("../../dy-web-chunks/chunk-TUUMTUGF.js");
 const poseAtlases = require("./pose-atlases.js");
@@ -118,7 +118,8 @@ function createScene() {
       actor.preferredHeight = restHeight - Math.min(30, restHeight * 0.12);
     }
     const loadStatus = centered(midX(frame), (immersive ? actor.top : frame.top) + 49, Math.min(268, wide - 24), 64);
-    return {outer, sheet, toolbarY, frame, actor, compactShows, loadStatus};
+    const eye = centered(outer.right - HIT / 2 - 50, outer.bottom - HIT / 2, HIT);
+    return {outer, sheet, toolbarY, frame, actor, compactShows, loadStatus, eye};
   }
   function syncStage() {
     stageAppearance = app.pet.appearance;
@@ -149,10 +150,9 @@ function createScene() {
       if (page > 0) add(type + "-prev", "left", centered(midX(sheet) - 120, y, HIT), {round: true});
       if (page + 1 < total) add(type + "-next", "right", centered(midX(sheet) + 120, y, HIT), {round: true});
     }
-    const eye = centered(outer.right - HIT / 2 - 50, outer.bottom - HIT / 2, HIT);
     const needsRetry = app.pet.appearanceError;
     if (immersive) {
-      add("show", "show", eye, {round: true});
+      add("show", "show", ui.eye, {round: true});
       if (needsRetry) add("retry", "", ui.loadStatus, {retry: true});
       return result;
     }
@@ -502,8 +502,18 @@ function createScene() {
       drawLoadStatus(ctx, app, ui.loadStatus, label, !failed);
     }
     if (immersive && gestureHint > 0) {
-      drawCapsule(ctx, app, "轻点 · 长按 · 拖动", midX(ui.outer), ui.outer.bottom - HIT - 20,
-        Math.min(1, gestureHint / 0.25), width(ui.outer) - 24);
+      const hintLeft = ui.outer.left + GAP;
+      const hintWidth = Math.min(224, ui.eye.left - hintLeft - GAP);
+      const hint = rect(hintLeft, midY(ui.eye) - 22, hintWidth, 44);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, gestureHint / 0.25) * 0.9;
+      drawControl(ctx, hint, {radius: 22});
+      ctx.fillStyle = "#324C60";
+      ctx.font = "23px " + app.font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("轻点 · 长按 · 拖动", midX(hint), midY(hint), hintWidth - 24);
+      ctx.restore();
     }
     for (const b of buttons(ui)) renderButton(ctx, b);
   }
