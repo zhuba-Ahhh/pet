@@ -154,7 +154,7 @@ function createScene() {
       const box2 = app2.box;
       if (box2) {
         if (app2.pet.appearanceError) {
-          (0, import_chunk_TUUMTUGF.drawCapsule)(ctx2, app2, "深深加载失败，点击重试", (box2.left + box2.right) / 2, box2.top + 168, 1);
+          (0, import_chunk_TUUMTUGF.drawCapsule)(ctx2, app2, "来客加载失败，点击重试", (box2.left + box2.right) / 2, box2.top + 168, 1);
         }
         drawFeedEntry(ctx2, app2, ctaRect(), "\u8FDB\u53BB\u73A9", pressed === "cta");
       }
@@ -238,6 +238,7 @@ function layoutBox() {
 }
 var whale = (0, import_chunk_TUUMTUGF.createWhaleStore)(function() {
   app.pet.applyScale();
+  if (readyCalled) app.pet.syncFeedAppearance();
   invalidate();
 });
 var lastVibrateAt = 0;
@@ -356,6 +357,7 @@ function markReady() {
   readyCalled = true;
   ready();
   (0, __douyinInteractBridgeWin.setTimeout)(function() {
+    app.pet.syncFeedAppearance();
     void whale.start();
     loadFont().catch(function(err) {
       __douyinInteractBridgeWin.console.warn("[font] \u4E2D\u6587\u5B57\u4F53\u52A0\u8F7D\u5931\u8D25", err);

@@ -307,7 +307,8 @@ var PETS = [
     lines: XIAOJING_LINES,
     pools: XIAOJING_POOLS,
     anims: {
-      "idle": { src: "assets/animations/xiaojing/idle.png", frames: 8, columns: 4, w: 320, h: 364, fps: 8, loop: true },
+      "idle": { src: "assets/animations/xiaojing/idle.png", frames: 8, columns: 4, w: 320, h: 364, fps: 8, loop: true,
+        duration: 1, frameStarts: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875] },
       "walk": { frames: 8, w: 423, h: 480, fps: 12, loop: true },
       "drag": { frames: 6, w: 423, h: 480, fps: 10, loop: true },
       "click-a": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
@@ -366,7 +367,8 @@ var PETS = [
       eats: ["eat-a", "eat-b"]
     },
     anims: {
-      "idle": { frames: 10, w: 360, h: 480, fps: 10, loop: true },
+      "idle": { frames: 8, w: 288, h: 384, columns: 4, fps: 8, loop: true,
+        duration: 1, frameStarts: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875] },
       "walk": { frames: 8, w: 360, h: 480, fps: 12, loop: true },
       "drag": { frames: 6, w: 360, h: 480, fps: 10, loop: true },
       "click-a": { frames: 8, w: 360, h: 480, fps: 10, loop: false },
@@ -433,7 +435,10 @@ var PETS = [
       idle: ["idle"], walk: ["walk"], drag: ["drag"], clicks: ["catch-star"],
       pats: ["guard-horns"], smalls: ["stretch-wings", "read-star-map", "shy"], turns: [], sleeps: [], eats: []
     },
-    anims: {}
+    anims: {
+      idle: { frames: 8, w: 396, h: 540, columns: 4, fps: 3.0651340996168583, loop: true,
+        duration: 2.61, frameStarts: [0, 0.38, 0.7, 1.04, 1.16, 1.48, 1.83, 2.21], speed: 1 }
+    }
   },
   {
     id: "claude",
@@ -451,7 +456,10 @@ var PETS = [
       idle: ["idle"], walk: ["walk"], drag: ["drag"], clicks: ["bookmark"],
       pats: ["close-book-smile"], smalls: ["annotate", "hide-behind-book"], turns: [], sleeps: [], eats: []
     },
-    anims: {}
+    anims: {
+      idle: { frames: 8, w: 320, h: 384, columns: 4, fps: 3.0651340996168583, loop: true,
+        duration: 2.61, frameStarts: [0, 0.38, 0.7, 1.04, 1.16, 1.48, 1.83, 2.21], speed: 1 }
+    }
   },
   {
     id: "claude-original",
@@ -470,7 +478,10 @@ var PETS = [
       idle: ["idle"], walk: ["walk"], drag: ["drag"], clicks: ["bookmark"],
       pats: ["soft-smile"], smalls: ["annotate", "adjust-bow"], turns: [], sleeps: [], eats: []
     },
-    anims: {}
+    anims: {
+      idle: { frames: 8, w: 342, h: 540, columns: 4, fps: 2.831858407079646, loop: true,
+        duration: 2.825, frameStarts: [0, 0.43, 0.845, 1.165, 1.295, 1.585, 2.005, 2.395], speed: 1 }
+    }
   }
 ];
 function petDef(id) {
@@ -695,6 +706,7 @@ function createPet(store, options) {
   const sheets = {};
   const sheetLoads = new Map();
   let displayedId = DEFAULT_APPEARANCE;
+  let followFeedSelection = false;
   let pendingAppearance = null;
   let failedAppearance = null;
   let showRequest = null;
@@ -815,6 +827,12 @@ function createPet(store, options) {
     }
     if (onAsset) onAsset();
   }
+  function syncFeedAppearance() {
+    followFeedSelection = true;
+    if (P.mode === "feed" && store.state.character !== (pendingAppearance?.id ?? displayedId)) {
+      void showAppearance(store.state.character);
+    }
+  }
   function charAspect() {
     const idle = animOf(pet().pools.idle[0]);
     if (idle && idle.h) return idle.w / idle.h;
@@ -836,7 +854,8 @@ function createPet(store, options) {
   }
   function applyScale() {
     const s = size();
-    P.x = clampX(P.x || stage.left + stage.w / 2);
+    const centerX = stage.left + stage.w / 2;
+    P.x = clampX(P.mode === "feed" ? centerX : P.x || centerX);
     P.y = clamp(P.y || groundY(), stage.top + s.h * 0.5, groundY());
     if (!P.dragging) P.y = groundY();
   }
@@ -864,7 +883,7 @@ function createPet(store, options) {
       }
       pendingAppearance = null;
       failedAppearance = null;
-      void showAppearance(DEFAULT_APPEARANCE);
+      void showAppearance(P.mode === "feed" && followFeedSelection ? store.state.character : DEFAULT_APPEARANCE);
     }
   }
   function specials() {
@@ -1704,6 +1723,7 @@ function createPet(store, options) {
     selectAppearance(id) {
       if (P.mode === "detail") void showAppearance(id, true);
     },
+    syncFeedAppearance,
     retryAppearance() {
       if (failedAppearance) void showAppearance(failedAppearance.id, failedAppearance.save);
     },

@@ -11,7 +11,6 @@ module.exports = {
     ["sip-tea", "喝一口茶", "吃喝", 8, {"w": 352, "h": 416, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.2, 0.38, 0.61, 0.86, 1.13, 1.37, 1.56], "speed": 1}]
   ],
   "white-dragon-original": [
-    ["idle", "原画待机", null, 8, {"w": 396, "h": 540, "columns": 4, "fps": 3.0651340996168583, "loop": true, "duration": 2.61, "frameStarts": [0.0, 0.38, 0.7, 1.04, 1.16, 1.48, 1.83, 2.21], "speed": 1}],
     ["walk", "缓步行走", null, 8, {"w": 396, "h": 540, "columns": 4, "fps": 10.309278350515463, "loop": true, "duration": 0.776, "frameStarts": [0.0, 0.096, 0.192, 0.292, 0.388, 0.484, 0.58, 0.68], "speed": 1, "faceWalk": true}],
     ["drag", "提起悬空", null, 8, {"w": 396, "h": 540, "columns": 4, "fps": 8.040201005025125, "loop": true, "duration": 0.995, "frameStarts": [0.0, 0.12, 0.24, 0.36, 0.5, 0.63, 0.75, 0.87], "speed": 1}],
     ["catch-star", "接住星点", null, 6, {"w": 396, "h": 540, "columns": 3, "fps": 4.49438202247191, "loop": false, "duration": 1.335, "frameStarts": [0.0, 0.16, 0.36, 0.6, 0.88, 1.115], "speed": 1}],
@@ -105,7 +104,6 @@ module.exports = {
     ["desktop-87617dd7036c", "工作状态-清点归档", "桌面", 8, {"file": "work-count-and-file.png", "w": 160, "h": 182, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
     ["desktop-6b2e3b38467a", "工作状态-雀跃庆祝", "桌面", 8, {"file": "work-celebrate.png", "w": 160, "h": 182, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
     ["walk", "开心小跑", null, 8, {"w": 320, "h": 364, "columns": 4, "fps": 11.994002998500749, "loop": true, "duration": 0.667, "frameStarts": [0.0, 0.083, 0.167, 0.25, 0.333, 0.417, 0.5, 0.583]}],
-    ["idle", "待机呼吸休闲", null, 8, {"w": 320, "h": 364, "columns": 4, "fps": 8.0, "loop": true, "duration": 1.0, "frameStarts": [0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]}],
     ["small-a", "悠闲哼歌", null, 8, {"file": "hum.png", "w": 320, "h": 364, "columns": 4, "fps": 10.0, "loop": false, "duration": 0.8, "frameStarts": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]}],
     ["desktop-57aad901cb4e", "扑克魔术", "玩耍", 8, {"file": "card-trick.png", "w": 160, "h": 182, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
     ["desktop-c18773077557", "打瞌睡被惊醒", "日常", 8, {"file": "startled-awake.png", "w": 160, "h": 182, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
@@ -195,7 +193,6 @@ module.exports = {
     ["heart-hands", "双手比心", "日常", 8, {"w": 288, "h": 384, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
     ["small-a", "悠闲哼歌", null, 8, {"file": "hum.png", "w": 288, "h": 384, "columns": 4, "fps": 10.0, "loop": false, "duration": 0.8, "frameStarts": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]}],
     ["eat-b", "吃冰淇淋", null, 8, {"file": "eat-ice-cream.png", "w": 288, "h": 384, "columns": 4, "fps": 10.0, "loop": false, "duration": 0.8, "frameStarts": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]}],
-    ["idle", "待机眨眼", null, 8, {"w": 288, "h": 384, "columns": 4, "fps": 8.0, "loop": true, "duration": 1.0, "frameStarts": [0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]}],
     ["desktop-7a927909035a", "点击开心跃动", "日常", 8, {"file": "happy-hop.png", "w": 144, "h": 192, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
     ["magic-flower", "掌心变花", "玩耍", 8, {"w": 288, "h": 384, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
     ["desktop-60621c5071b7", "期待开饭", "吃喝", 8, {"file": "await-meal.png", "w": 144, "h": 192, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
@@ -243,7 +240,6 @@ module.exports = {
     ["small-c", "犯困哈欠", null, 8, {"file": "yawn.png", "w": 288, "h": 384, "columns": 4, "fps": 10.0, "loop": false, "duration": 0.8, "frameStarts": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]}]
   ],
   "claude": [
-    ["idle", "读书待机", null, 8, {"w": 320, "h": 384, "columns": 4, "fps": 3.0651340996168583, "loop": true, "duration": 2.61, "frameStarts": [0.0, 0.38, 0.7, 1.04, 1.16, 1.48, 1.83, 2.21], "speed": 1}],
     ["walk", "抱书走路", null, 8, {"w": 320, "h": 384, "columns": 4, "fps": 10.309278350515463, "loop": true, "duration": 0.776, "frameStarts": [0.0, 0.096, 0.192, 0.292, 0.388, 0.484, 0.58, 0.68], "speed": 1, "faceWalk": true}],
     ["drag", "提起护书", null, 8, {"w": 320, "h": 384, "columns": 4, "fps": 8.040201005025125, "loop": true, "duration": 0.995, "frameStarts": [0.0, 0.12, 0.24, 0.36, 0.5, 0.63, 0.75, 0.87], "speed": 1}],
     ["bookmark", "夹书签", null, 8, {"w": 320, "h": 384, "columns": 4, "fps": 4.878048780487805, "loop": false, "duration": 1.64, "frameStarts": [0.0, 0.15, 0.32, 0.5, 0.73, 1.01, 1.24, 1.42], "speed": 1}],
@@ -253,7 +249,6 @@ module.exports = {
     ["floating-pages", "归还浮页", "常用", 8, {"w": 320, "h": 384, "columns": 4, "fps": 4.266666666666667, "loop": false, "duration": 1.875, "frameStarts": [0.0, 0.175, 0.375, 0.585, 0.845, 1.165, 1.445, 1.655], "speed": 1}]
   ],
   "claude-original": [
-    ["idle", "原画待机", null, 8, {"w": 342, "h": 540, "columns": 4, "fps": 2.831858407079646, "loop": true, "duration": 2.825, "frameStarts": [0.0, 0.43, 0.845, 1.165, 1.295, 1.585, 2.005, 2.395], "speed": 1}],
     ["walk", "抱书缓步", null, 12, {"w": 342, "h": 540, "columns": 4, "fps": 10.989010989010989, "loop": true, "duration": 1.092, "frameStarts": [0.0, 0.088, 0.178, 0.273, 0.361, 0.451, 0.546, 0.634, 0.724, 0.819, 0.907, 0.997], "speed": 1, "faceWalk": true}],
     ["drag", "提起护书", null, 8, {"w": 342, "h": 540, "columns": 4, "fps": 7.881773399014779, "loop": true, "duration": 1.015, "frameStarts": [0.0, 0.11, 0.235, 0.375, 0.515, 0.645, 0.775, 0.895], "speed": 1}],
     ["bookmark", "夹书签", null, 8, {"w": 342, "h": 540, "columns": 4, "fps": 4.584527220630372, "loop": false, "duration": 1.745, "frameStarts": [0.0, 0.165, 0.345, 0.56, 0.82, 1.09, 1.31, 1.51], "speed": 1}],
