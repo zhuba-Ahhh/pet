@@ -1,2 +1,5 @@
 .DS_Store
 .douyin-interact-bridge-cli/
+log/
+*.log
+*.log.gz
