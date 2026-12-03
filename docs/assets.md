@@ -8,7 +8,7 @@
 
 | 资源 | 位置与加载方式 |
 | --- | --- |
-| Feed 待机和浅海背景 | 主包的 [大鲸鱼待机](../douyin-interact-content/assets/anim/xiaojing-original/idle.png) 与 [浅海背景](../douyin-interact-content/assets/scenes/ocean.jpg)。详情的「窗边小憩」复用待机图集 |
+| Feed 待机和浅海背景 | 主包的 [大鲸鱼待机](../douyin-interact-content/assets/anim/xiaojing-original/idle.png) 与 [浅海背景](../douyin-interact-content/assets/scenes/ocean.jpg)。待机图集为 24 帧透明索引 PNG，每帧 363 × 640，按 6 fps 播放。详情待机和「窗边小憩」共用这张图集 |
 | 详情背景与头像 | [窗边背景](../douyin-interact-content/detail/assets/scenes/) 和[头像缩略图](../douyin-interact-content/detail/assets/ui/)随详情加载 |
 | 大鲸鱼原画版 | [交互图集](../douyin-interact-content/pet-xiaojing-original/assets/anim/)共 21 条，来自豆包 Seedream 5.5。进入详情后加载。走路和转身为 12 帧，其余为 6 或 8 帧 |
 | 喔鲸鲸 Q 版与花嫁蕾姆 | [喔鲸鲸图集](../douyin-interact-content/pet-xiaojing/assets/anim/) 114 条、[蕾姆图集](../douyin-interact-content/pet-rem/assets/anim/) 75 条，均为 8 帧透明 PNG，按角色加载 |

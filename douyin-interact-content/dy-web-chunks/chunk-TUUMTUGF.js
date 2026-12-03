@@ -137,8 +137,8 @@ var PETS = [
     heightRatio: 0.78,
     pools: XIAOJING_POOLS,
     anims: {
-      idle: { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: true, speed: 1 },
-      "window-idle": { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 218, h: 384, fps: 6, loop: false, speed: 1 }
+      idle: { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: true, speed: 1 },
+      "window-idle": { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: false, speed: 1 }
     }
   },
   {
