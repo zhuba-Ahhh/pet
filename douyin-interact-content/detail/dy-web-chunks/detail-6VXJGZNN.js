@@ -311,6 +311,7 @@ function createScene() {
   function pointer(type, point) {
     if (!app.box) return;
     if (type === "pointerdown") {
+      app.pet.resetIdleAction();
       gestureHint = 0;
       const ui = layout();
       pressed = buttons(ui).find(b => inside(b.bounds, point))?.id || "";
@@ -543,6 +544,7 @@ function createScene() {
       panelTransition = null;
     },
     onHide() {
+      app.pet.resetIdleAction();
       if (panel === "shows") {
         pendingShow = null;
         panel = "";
@@ -561,7 +563,7 @@ function createScene() {
         if (panelTransition.elapsed >= PANEL_TRANSITION) panelTransition = null;
         syncStage();
       }
-      app.pet.update(dt);
+      app.pet.update(dt, !panel && !touch && !pressed);
       if (touch && !touch.dragging && !touch.patted && __douyinInteractBridgeWin.performance.now() - touch.at >= LONG_PRESS) {
         touch.patted = true;
         app.pet.headpat();

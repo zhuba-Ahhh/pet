@@ -237,7 +237,7 @@ var PETS = [
     },
     pools: {
       idle: ["idle"], walk: ["walk"], drag: ["drag"], clicks: ["catch-star"],
-      pats: ["smile", "guard-horns"], smalls: [], turns: [], sleeps: [], eats: []
+      pats: ["smile", "guard-horns"], smalls: ["stretch-wings", "shy", "proud"], turns: [], sleeps: [], eats: []
     },
     anims: {
       idle: { frames: 18, w: 352, h: 416, columns: 6, fps: 8, loop: true, speed: 1 },
@@ -274,6 +274,7 @@ var BUBBLE_IN = 0.22;
 var BUBBLE_OUT = 0.16;
 var TAP_RESET = 4;
 var DOUBLE_TAP = 0.3;
+const IDLE_ACTION_DELAY = 5;
 var INK = "#2E4763";
 var INK_SOFT = "#6E87A3";
 var PAPER = "#FBFDFF";
@@ -454,6 +455,7 @@ function createPet(store, options) {
     quietT: 0,
     // 距上次互动多久
     idleT: rand(4.5, 8),
+    idleActionT: 0,
     taps: 0,
     tapResetT: 0,
     lastTapAt: -1,
@@ -484,6 +486,7 @@ function createPet(store, options) {
   let shadowGrad = null;
   let lastSound = 0;
   let ac = null;
+  let lastIdleSlot = null;
   function pet() {
     return petDef(displayedId);
   }
@@ -577,6 +580,8 @@ function createPet(store, options) {
       P.nextSay = null;
       P.marks.length = 0;
       P.animName = "";
+      lastIdleSlot = null;
+      resetIdleAction();
       applyScale();
       setState("idle");
       if (P.mode === "detail") loadCharacter(choice.id);
@@ -631,6 +636,7 @@ function createPet(store, options) {
     P.dragging = false;
     applyScale();
     if (modeChanged) {
+      resetIdleAction();
       if (P.mode === "feed") {
         releaseShow();
         P.walkTo = null;
@@ -671,12 +677,16 @@ function createPet(store, options) {
     P.action = poolKey && slot ? slot : null;
     playAnim(slot || animForState(next));
   }
-  function quiet() {
+  function resetIdleAction() {
+    P.idleActionT = 0;
+  }
+  function quiet(ambient = false) {
     P.quietT = 0;
+    if (!ambient) resetIdleAction();
   }
   function say(text, ttl, ambient = false) {
     P.bubble = { text, t: 0, ttl, gone: 0, lines: null, fontKey: "", ambient };
-    quiet();
+    quiet(ambient);
   }
   function spawnMarks() {
     for (let i = 0; i < 2; i++) {
@@ -939,30 +949,38 @@ function createPet(store, options) {
   function idleTick() {
     if (P.quietT < 4 || P.dragging || P.state !== "idle") return;
     const lines = pet().lines?.idle;
-    if (P.mode === "feed" || lines) {
-      say(pick(lines || LINES.idle), 3, true);
-      return;
-    }
-    if (P.quietT > 50 && Math.random() < 0.5) {
+    if (P.mode === "feed" || lines || Math.random() < 0.26) say(pick(lines || LINES.idle), 3, true);
+  }
+  function playIdleAction() {
+    const pools = pet().pools;
+    const r = Math.random();
+    if (pools.sleeps.length && P.quietT > 50 && r < 0.5) {
       setState("sleep");
       say("\u2026\u2026", 2.4, true);
       return;
     }
-    const r = Math.random();
-    if (r < 0.34) walkTo(rand(stage.left + stage.w * 0.18, stage.left + stage.w * 0.82));
-    else if (r < 0.46) {
-      setState("special");
-      say(pick(LINES.away), 1.4, true);
-    } else if (r < 0.66) setState("special");
-    else if (r < 0.76) jump();
-    else if (r < 0.9) say(pick(LINES.idle), 3, true);
+    if (r < 0.25 && sheetOf(pools.walk[0])) {
+      walkTo(rand(stage.left + stage.w * 0.18, stage.left + stage.w * 0.82));
+      if (P.state === "walk") return;
+    }
+    if (r >= 0.25 && r < 0.35 && !pet().lines) {
+      jump();
+      return;
+    }
+    const slots = [...pools.smalls, ...pools.turns].filter(slot => sheetOf(slot) && !animOf(slot).loop);
+    const slot = pick(slots.filter(slot => slot !== lastIdleSlot)) || slots[0];
+    if (slot) {
+      lastIdleSlot = slot;
+      setState("special", slot);
+      if (r < 0.46 && !pet().lines) say(pick(LINES.away), 1.4, true);
+    }
   }
   function greet() {
     const h = (/* @__PURE__ */ new Date()).getHours();
     const text = h < 5 ? "\u2026\u2026\u8FD9\u4E48\u665A\u8FD8\u4E0D\u7761\u3002" : h < 11 ? "\u65E9\u4E0A\u597D\u3002" : h < 14 ? "\u5348\u996D\u5403\u4E86\u5417\u3002" : h < 18 ? "\u4E0B\u5348\u597D\u3002" : h < 23 ? "\u665A\u4E0A\u597D\u3002" : "\u8BE5\u7761\u4E86\u3002";
     say(text, 3.4, true);
   }
-  function update(dt) {
+  function update(dt, allowIdleActions = true) {
     const motionDt = dt * MOTION_SPEED;
     P.t += dt;
     P.stateT += motionDt;
@@ -1045,6 +1063,16 @@ function createPet(store, options) {
     if (P.idleT <= 0) {
       P.idleT = rand(4.5, 8);
       idleTick();
+    }
+    if (P.mode !== "detail" || !allowIdleActions || P.state !== "idle" || P.dragging ||
+        P.walkTo !== null || pendingAppearance || failedAppearance || showRequest) {
+      resetIdleAction();
+    } else {
+      P.idleActionT += dt;
+      if (P.idleActionT >= IDLE_ACTION_DELAY) {
+        resetIdleAction();
+        playIdleAction();
+      }
     }
     return true;
   }
@@ -1443,6 +1471,7 @@ function createPet(store, options) {
     // 场景接口
     setStage,
     update,
+    resetIdleAction,
     render,
     hit,
     selectAppearance(id) {
