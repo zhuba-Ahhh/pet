@@ -17,6 +17,10 @@
       "root": "pet-xiaojing/"
     },
     {
+      "name": "pet-xiaojing-dada",
+      "root": "pet-xiaojing-dada/"
+    },
+    {
       "name": "pet-rem",
       "root": "pet-rem/"
     },

@@ -118,9 +118,10 @@ function createCloudProgress(snapshot, restore) {
   }
   return { start, changed };
 }
-var DEFAULT_APPEARANCE = "xiaojing-original";
+var DEFAULT_APPEARANCE = "xiaojing";
+const DADA_APPEARANCE = "xiaojing-dada";
 const PET_GROUPS = [
-  { id: "xiaojing", name: "喔鲸鲸", portrait: "xiaojing", appearances: [DEFAULT_APPEARANCE, "xiaojing"] },
+  { id: "xiaojing", name: "深深", portrait: DEFAULT_APPEARANCE, appearances: [DEFAULT_APPEARANCE, DADA_APPEARANCE, "xiaojing-original"] },
   { id: "rem", name: "花嫁蕾姆", nickname: "蕾姆", portrait: "rem", appearances: ["rem"] },
   { id: "white-dragon", name: "龙娘", nickname: "小白龙", portrait: "white-dragon", appearances: ["white-dragon", "white-dragon-original"] },
   { id: "claude", name: "Claude 娘", portrait: "claude", appearances: ["claude", "claude-original"] }
@@ -179,6 +180,18 @@ const XIAOJING_LINES = {
     "desktop-50737d7c654e": ["闻到米饭香了。开饭了吗？", "碗拿来了，我先等着。"],
     "desktop-92a60895a0cd": ["咚。尾巴有它自己的想法。", "喂，地板没事吧？"],
     "desktop-9b2bd559f9d4": ["嘘，这颗泡泡还没破。", "看它飘到窗边去了。"]
+  }
+};
+const DADA_LINES = {
+  greet: ["哒，我在这儿。", "坐近一点吧。"],
+  idle: ["听，水在响。", "窗边真暖和。"],
+  jump: ["呀，尾巴差点碰到了。"],
+  pat: ["嗯，轻一点就好。"],
+  drop: ["好了，站稳啦。"],
+  actions: {
+    idle: ["哒，你在叫我吗？", "小鲸也听见了。"],
+    walk: ["我跟着你走。", "慢一点，等我。"],
+    drag: ["轻一点，尾巴还悬着呢。", "等等，我扶一下小鲸。"]
   }
 };
 const REM_LINES = {
@@ -265,7 +278,7 @@ const CLAUDE_LINES = {
 };
 var PETS = [
   {
-    id: DEFAULT_APPEARANCE,
+    id: "xiaojing-original",
     name: "大鲸鱼",
     styleLabel: "原画",
     thumbnail: "xiaojing-original.png",
@@ -276,14 +289,14 @@ var PETS = [
     lines: XIAOJING_LINES,
     pools: XIAOJING_POOLS,
     anims: {
-      idle: { src: "assets/animations/xiaojing-original/idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: true, speed: 1 },
-      "window-idle": { src: "assets/animations/xiaojing-original/idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: false, speed: 1 }
+      idle: { frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: true, speed: 1 },
+      "window-idle": { file: "idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: false, speed: 1 }
     }
   },
   {
-    id: "xiaojing",
-    name: "喔鲸鲸",
-    styleLabel: "Q 版",
+    id: DEFAULT_APPEARANCE,
+    name: "深深",
+    styleLabel: "Q 版深深",
     thumbnail: "xiaojing-chibi.png",
     assetPack: "pet-xiaojing",
     anchor: { x: 0.5, y: 454 / 480 },
@@ -291,7 +304,7 @@ var PETS = [
     lines: XIAOJING_LINES,
     pools: XIAOJING_POOLS,
     anims: {
-      "idle": { frames: 10, w: 423, h: 480, fps: 10, loop: true },
+      "idle": { src: "assets/animations/xiaojing/idle.png", frames: 8, columns: 4, w: 320, h: 364, fps: 8, loop: true },
       "walk": { frames: 8, w: 423, h: 480, fps: 12, loop: true },
       "drag": { frames: 6, w: 423, h: 480, fps: 10, loop: true },
       "click-a": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
@@ -314,6 +327,18 @@ var PETS = [
       "eat-a": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
       "eat-b": { frames: 8, w: 423, h: 480, fps: 10, loop: false }
     }
+  },
+  {
+    id: DADA_APPEARANCE,
+    name: "哒哒",
+    styleLabel: "哒哒",
+    thumbnail: "xiaojing-dada.png",
+    assetPack: "pet-xiaojing-dada",
+    anchor: { x: 0.5, y: 495 / 512 },
+    shows: [],
+    lines: DADA_LINES,
+    pools: { idle: ["idle"], walk: ["idle"], drag: ["idle"], clicks: [], pats: [], smalls: [], turns: [], sleeps: [], eats: [] },
+    anims: { idle: { frames: 1, columns: 1, w: 377, h: 512, fps: 1, loop: true } }
   },
   {
     id: "rem",
@@ -446,10 +471,10 @@ function petDef(id) {
   for (let i = 0; i < PETS.length; i++) {
     if (PETS[i].id === id) return PETS[i];
   }
-  return PETS[0];
+  return PETS.find(pet => pet.id === DEFAULT_APPEARANCE);
 }
 var ASPECT = 760 / 976;
-var PRESET_NAMES = ["喔鲸鲸", "\u9CB8\u5B9D", "\u6CE1\u6CE1", "\u56E2\u5B50"];
+var PRESET_NAMES = ["深深", "喔鲸鲸", "\u9CB8\u5B9D", "\u6CE1\u6CE1", "\u56E2\u5B50"];
 var MIN_SCALE = 60;
 var MAX_SCALE = 220;
 // 角色动作统一降至 0.6 倍速，互动和提示仍按真实时间计时。
@@ -513,7 +538,7 @@ function easeOutBack(p) {
   return 1 + (c + 1) * k * k * k + c * k * k;
 }
 function createWhaleStore(onRestore) {
-  const state = { scale: 100, bg: "window", muted: false, character: PETS[0].id };
+  const state = { scale: 100, bg: "window", muted: false, character: DEFAULT_APPEARANCE };
   const backgrounds = ["scene", "plain", "window"];
   const nicknames = new Map();
   const appearances = new Map();
@@ -523,6 +548,7 @@ function createWhaleStore(onRestore) {
     return group.nickname ? [group.name, group.nickname] : [group.name];
   }
   function nicknameFor(id) {
+    if (id === DADA_APPEARANCE) return petDef(id).name;
     const group = petGroup(id);
     return nicknames.get(group.id) || group.name;
   }
@@ -592,6 +618,7 @@ function createWhaleStore(onRestore) {
     },
     nicknameFor,
     cycleName(id) {
+      if (id === DADA_APPEARANCE) return nicknameFor(id);
       const group = petGroup(id);
       const options = namesFor(group);
       const index = options.indexOf(nicknameFor(id));
@@ -782,12 +809,6 @@ function createPet(store, options) {
     }
     if (onAsset) onAsset();
   }
-  function restoreAppearance() {
-    applyScale();
-    if (P.mode === "detail" && !pendingAppearance?.save && !failedAppearance?.save) {
-      void showAppearance(store.state.character);
-    }
-  }
   function charAspect() {
     const idle = animOf(pet().pools.idle[0]);
     if (idle && idle.h) return idle.w / idle.h;
@@ -837,7 +858,7 @@ function createPet(store, options) {
       }
       pendingAppearance = null;
       failedAppearance = null;
-      void showAppearance(P.mode === "feed" ? DEFAULT_APPEARANCE : store.state.character);
+      void showAppearance(DEFAULT_APPEARANCE);
     }
   }
   function specials() {
@@ -1495,7 +1516,7 @@ function createPet(store, options) {
     const anim = animOf(slot);
     const s = characterRect(anim);
     const sheet = sheetOf(slot);
-    const m = sheet && P.state !== "land" && P.state !== "drag" ? identityMotion() : motion();
+    const m = sheet && anim.frames > 1 && P.state !== "land" && P.state !== "drag" ? identityMotion() : motion();
     const ox = P.x;
     const oy = P.y + s.h / 2;
     ctx.save();
@@ -1677,7 +1698,6 @@ function createPet(store, options) {
     selectAppearance(id) {
       if (P.mode === "detail") void showAppearance(id, true);
     },
-    restoreAppearance,
     retryAppearance() {
       if (failedAppearance) void showAppearance(failedAppearance.id, failedAppearance.save);
     },

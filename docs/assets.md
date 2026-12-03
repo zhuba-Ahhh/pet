@@ -8,10 +8,11 @@
 
 | 资源 | 位置与加载方式 |
 | --- | --- |
-| Feed 待机和浅海背景 | 主包的 [大鲸鱼待机](../douyin-interact-content/assets/animations/xiaojing-original/idle.png) 与 [浅海背景](../douyin-interact-content/assets/backgrounds/shallow-sea.jpg)（887 × 1774）。待机图集为 24 帧透明索引 PNG，每帧 363 × 640，按 6 fps 播放。详情待机和「窗边小憩」共用这张图集 |
+| Feed 待机和浅海背景 | 主包的 [深深待机](../douyin-interact-content/assets/animations/xiaojing/idle.png) 与 [浅海背景](../douyin-interact-content/assets/backgrounds/shallow-sea.jpg)（887 × 1774）。深深待机图集为 8 帧透明索引 PNG，每帧 320 × 364，按 8 fps 播放，Feed 和详情共用 |
 | 详情背景与头像 | [窗边背景](../douyin-interact-content/detail/assets/backgrounds/sunlit-window.jpg)（887 × 1774）和[头像缩略图](../douyin-interact-content/detail/assets/thumbnails/)随详情加载 |
-| 大鲸鱼原画版 | [交互图集](../douyin-interact-content/pet-xiaojing-original/assets/animations/)共 21 条，来自豆包 Seedream 5.5。进入详情后加载。走路和转身为 12 帧，其余为 6 或 8 帧 |
-| 喔鲸鲸 Q 版与花嫁蕾姆 | [喔鲸鲸图集](../douyin-interact-content/pet-xiaojing/assets/animations/) 114 条、[蕾姆图集](../douyin-interact-content/pet-rem/assets/animations/) 75 条，均为 8 帧透明 PNG，按角色加载。各有 26 套常用动作采用高清帧，分别为 320 × 364 和 288 × 384 |
+| 大鲸鱼原画版 | [原画分包](../douyin-interact-content/pet-xiaojing-original/assets/animations/)包含 21 条交互图集和 640 档待机。原画待机和「窗边小憩」共用 24 帧透明 PNG，每帧 363 × 640，按 6 fps 播放 |
+| 深深与花嫁蕾姆 | [深深动作](../douyin-interact-content/pet-xiaojing/assets/animations/)与 [蕾姆图集](../douyin-interact-content/pet-rem/assets/animations/)按角色加载。各有 26 套常用动作采用高清帧，分别为 320 × 364 和 288 × 384 |
+| 哒哒 | 按 V4 Flash 预览版正面立绘制作 [透明 PNG](../douyin-interact-content/pet-xiaojing-dada/assets/animations/idle.png)，选中后加载独立分包。当前用单张立绘支持呼吸和基础互动。 [B 站原帖](https://www.bilibili.com/opus/1234477753856688168) |
 | 动作配置 | [动作清单](../douyin-interact-content/detail/dy-web-chunks/pose-atlases.js)集中登记动作 ID、名称、分类、格数和播放时序。演出图集在点选后解码，播放完成后释放 |
 
 运行资源按用途放入 `assets/animations/`、`assets/backgrounds/` 和 `assets/thumbnails/`。角色分包沿用现有标识。每个动作文件用小写英文和连字符命名，名称与动作 ID 不同时由动作清单的 `file` 字段关联。

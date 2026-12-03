@@ -439,7 +439,9 @@ function createScene() {
         ctx.fillStyle = "#324C60";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(petDef(b.appearance).styleLabel, bounds.left + width(bounds) * 0.68, y, width(bounds) * 0.48);
+        const label = petDef(b.appearance).styleLabel;
+        const compact = ctx.measureText(label).width > width(bounds) * 0.42;
+        ctx.fillText(label, bounds.left + width(bounds) * (compact ? 0.73 : 0.68), y, width(bounds) * (compact ? 0.43 : 0.48));
         ctx.restore();
       }
     } else {
