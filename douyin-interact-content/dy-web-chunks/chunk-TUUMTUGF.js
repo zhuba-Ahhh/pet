@@ -44,6 +44,7 @@ __export(chunk_TUUMTUGF_exports, {
 module.exports = __toCommonJS(chunk_TUUMTUGF_exports);
 function createCloudProgress(snapshot, restore) {
   const interval = 3e3;
+  let archive = null;
   let loaded = false;
   let loading = false;
   let saving = false;
@@ -51,6 +52,7 @@ function createCloudProgress(snapshot, restore) {
   let nextRead = 0;
   let nextWrite = 0;
   let timer = null;
+  let readTimer = null;
   let retryDelay = interval;
   let savedText = null;
   function schedule() {
@@ -63,8 +65,8 @@ function createCloudProgress(snapshot, restore) {
     try {
       const text = JSON.stringify(snapshot());
       if (text !== savedText) {
-        const result = await __douyinInteractBridgeWin.dy.saveArchive(text);
-        if (!result.ok) throw new Error(result.message);
+        const result = await archive.saveArchive(text);
+        if (!result.ok) throw new Error(result.message, {cause: result});
         savedText = text;
         nextWrite = __douyinInteractBridgeWin.performance.now() + interval;
       }
@@ -80,15 +82,26 @@ function createCloudProgress(snapshot, restore) {
     }
   }
   async function start() {
-    if (loaded || loading || __douyinInteractBridgeWin.performance.now() < nextRead) return;
+    if (loaded || loading || readTimer !== null) return;
+    const wait = nextRead - __douyinInteractBridgeWin.performance.now();
+    if (wait > 0) {
+      readTimer = (0, __douyinInteractBridgeWin.setTimeout)(() => {
+        readTimer = null;
+        void start();
+      }, wait);
+      return;
+    }
     loading = true;
     try {
-      const result = await __douyinInteractBridgeWin.dy.loadArchive();
-      if (!result.ok) throw new Error(result.message);
+      const dy = __douyinInteractBridgeWin.dy;
+      const client = "createArchive" in dy && typeof dy.createArchive === "function" ? await dy.createArchive() : dy;
+      const result = await client.loadArchive();
+      if (!result.ok) throw new Error(result.message, {cause: result});
       if (result.exist) {
         restore(JSON.parse(result.archive));
         savedText = result.archive;
       }
+      archive = client;
       loaded = true;
       schedule();
     } catch (error) {
@@ -501,10 +514,10 @@ function easeOutBack(p) {
 }
 function createWhaleStore(onRestore) {
   const state = { scale: 100, bg: "window", muted: false, character: PETS[0].id };
+  const backgrounds = ["scene", "plain", "window"];
   const nicknames = new Map();
   const appearances = new Map();
-  let choseAppearance = false;
-  let choseBackground = false;
+  const edited = new Set();
   function namesFor(group) {
     if (group.id === "xiaojing") return PRESET_NAMES;
     return group.nickname ? [group.name, group.nickname] : [group.name];
@@ -512,6 +525,12 @@ function createWhaleStore(onRestore) {
   function nicknameFor(id) {
     const group = petGroup(id);
     return nicknames.get(group.id) || group.name;
+  }
+  function setPreference(key, value) {
+    edited.add(key);
+    state[key] = value;
+    cloud.changed();
+    return value;
   }
   const cloud = createCloudProgress(
     function() {
@@ -527,32 +546,42 @@ function createWhaleStore(onRestore) {
       };
     },
     function(record) {
-      if (!record || typeof record !== "object") throw new Error("\u5B58\u6863\u683C\u5F0F\u4E0D\u5BF9");
-      let nicknameChanged = false;
-      const scale = Number.isFinite(record.scale) ? clamp(Math.round(record.scale), MIN_SCALE, MAX_SCALE) : state.scale;
-      const bg = !choseBackground && ["scene", "plain", "window"].includes(record.bg) ? record.bg : state.bg;
-      const muted = record.muted === true;
-      const restored = petDef(record.character).id;
-      const restoredGroup = petGroup(restored).id;
+      const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+      const isNameMap = value => isRecord(value) && Object.values(value).every(entry => typeof entry === "string");
+      if (!isRecord(record) || (record.v !== undefined && record.v !== 1 && record.v !== 2) ||
+          (record.scale !== undefined && !Number.isFinite(record.scale)) ||
+          (record.muted !== undefined && typeof record.muted !== "boolean") ||
+          ["bg", "character", "name"].some(key => record[key] !== undefined && typeof record[key] !== "string") ||
+          ["nicknames", "appearances"].some(key => record[key] !== undefined && !isNameMap(record[key]))) {
+        throw new Error("存档格式不对");
+      }
+      let changed = false;
+      const restored = PETS.find(pet => pet.id === record.character)?.id;
       for (const group of PET_GROUPS) {
         const nickname = record.nicknames?.[group.id] ?? (group.id === "xiaojing" ? record.name : undefined);
         if (!nicknames.has(group.id) && namesFor(group).includes(nickname)) {
           nicknames.set(group.id, nickname);
-          nicknameChanged ||= nickname !== group.name;
+          changed = true;
         }
         if (appearances.has(group.id)) continue;
-        const saved = group.id === restoredGroup ? restored : record.appearances?.[group.id];
-        if (group.appearances.includes(saved)) appearances.set(group.id, saved);
+        const saved = group.appearances.includes(restored) ? restored : record.appearances?.[group.id];
+        if (group.appearances.includes(saved)) {
+          appearances.set(group.id, saved);
+          changed = true;
+        }
       }
-      const character = choseAppearance ? state.character : restored;
-      if (!nicknameChanged && scale === state.scale && bg === state.bg && muted === state.muted && character === state.character) {
-        return;
+      const saved = {
+        scale: Number.isFinite(record.scale) ? clamp(Math.round(record.scale), MIN_SCALE, MAX_SCALE) : undefined,
+        bg: backgrounds.includes(record.bg) ? record.bg : undefined,
+        muted: typeof record.muted === "boolean" ? record.muted : undefined,
+        character: restored
+      };
+      for (const [key, value] of Object.entries(saved)) {
+        if (value === undefined || edited.has(key) || state[key] === value) continue;
+        state[key] = value;
+        changed = true;
       }
-      state.scale = scale;
-      state.bg = bg;
-      state.muted = muted;
-      state.character = character;
-      if (onRestore) onRestore();
+      if (changed && onRestore) onRestore();
     }
   );
   return {
@@ -572,35 +601,23 @@ function createWhaleStore(onRestore) {
       return next;
     },
     setAppearance(id) {
-      choseAppearance = true;
-      appearances.set(petGroup(id).id, id);
-      if (id !== state.character) {
-        state.character = id;
-        cloud.changed();
-      }
+      const group = petGroup(id);
+      if (!group.appearances.includes(id)) return;
+      appearances.set(group.id, id);
+      setPreference("character", id);
     },
     appearanceFor(group) {
       return appearances.get(group.id) || group.appearances[0];
     },
     setScale(value) {
-      const next = clamp(Math.round(value), MIN_SCALE, MAX_SCALE);
-      if (next !== state.scale) {
-        state.scale = next;
-        cloud.changed();
-      }
-      return state.scale;
+      if (!Number.isFinite(value)) return state.scale;
+      return setPreference("scale", clamp(Math.round(value), MIN_SCALE, MAX_SCALE));
     },
     setBackground(bg) {
-      choseBackground = true;
-      if (bg !== state.bg) {
-        state.bg = bg;
-        cloud.changed();
-      }
+      if (backgrounds.includes(bg)) setPreference("bg", bg);
     },
     toggleMuted() {
-      state.muted = !state.muted;
-      cloud.changed();
-      return state.muted;
+      return setPreference("muted", !state.muted);
     }
   };
 }
