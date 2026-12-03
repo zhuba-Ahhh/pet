@@ -109,7 +109,8 @@ var DEFAULT_APPEARANCE = "xiaojing-original";
 const PET_GROUPS = [
   { id: "xiaojing", name: "喔鲸鲸", portrait: "xiaojing", appearances: [DEFAULT_APPEARANCE, "xiaojing"] },
   { id: "rem", name: "花嫁蕾姆", nickname: "蕾姆", portrait: "rem", appearances: ["rem"] },
-  { id: "white-dragon", name: "龙娘", nickname: "小白龙", portrait: "white-dragon", appearances: ["white-dragon"] }
+  { id: "white-dragon", name: "龙娘", nickname: "小白龙", portrait: "white-dragon", appearances: ["white-dragon", "white-dragon-original"] },
+  { id: "claude", name: "Claude 娘", portrait: "claude", appearances: ["claude", "claude-original"] }
 ];
 function petGroup(appearance) {
   return PET_GROUPS.find(group => group.appearances.includes(appearance)) || PET_GROUPS[0];
@@ -124,6 +125,20 @@ const XIAOJING_POOLS = {
   turns: ["turn"],
   sleeps: ["sleep"],
   eats: ["eat-a", "eat-b"]
+};
+const WHITE_DRAGON_LINES = {
+  idle: ["你来得正好，我刚调完一圈。", "再调一点，应该就对上了。"],
+  tap: ["接住了。可以，先试一版。", "嗯，这回对上了。"],
+  jump: ["差一点就没接住。"],
+  pat: ["等一下，别碰到角。", "……现在可以。"],
+  drag: ["慢点，角会碰到。"]
+};
+const CLAUDE_LINES = {
+  idle: ["刚读到个好地方，要听吗？", "嗯，我读到这里。"],
+  tap: ["等等，我夹张书签。", "这页先留着。"],
+  jump: ["书签差点掉了。"],
+  pat: ["这页先留着。", "我听着呢。"],
+  drag: ["慢一点，书还没合上。"]
 };
 var PETS = [
   {
@@ -221,6 +236,7 @@ var PETS = [
   {
     id: "white-dragon",
     name: "龙娘",
+    styleLabel: "Q 版",
     thumbnail: "white-dragon.png",
     assetPack: "pet-white-dragon",
     anchor: { x: 0.5, y: 397 / 416 },
@@ -228,13 +244,7 @@ var PETS = [
       ["align-stars", "校准星仪"], ["stretch-wings", "舒展双翼"], ["read-star-map", "翻看星图"], ["guard-horns", "护角"],
       ["surprised", "惊讶", "表情"], ["shy", "害羞", "表情"], ["proud", "得意", "表情"], ["smile", "闭眼笑", "表情"]
     ],
-    lines: {
-      idle: ["你来得正好，我刚调完一圈。", "再调一点，应该就对上了。"],
-      tap: ["接住了。可以，先试一版。", "嗯，这回对上了。"],
-      jump: ["差一点就没接住。"],
-      pat: ["等一下，别碰到角。", "……现在可以。"],
-      drag: ["慢点，角会碰到。"]
-    },
+    lines: WHITE_DRAGON_LINES,
     pools: {
       idle: ["idle"], walk: ["walk"], drag: ["drag"], clicks: ["catch-star"],
       pats: ["smile", "guard-horns"], smalls: ["stretch-wings", "shy", "proud"], turns: [], sleeps: [], eats: []
@@ -248,6 +258,62 @@ var PETS = [
       proud: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 },
       smile: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 }
     }
+  },
+  {
+    id: "white-dragon-original",
+    name: "龙娘",
+    styleLabel: "原画",
+    thumbnail: "white-dragon-original.png",
+    assetPack: "pet-white-dragon-original",
+    anchor: { x: 0.5, y: 519 / 540 },
+    heightRatio: 0.78,
+    shows: [
+      ["stretch-wings", "舒展双翼"], ["read-star-map", "翻看星图"],
+      ["catch-star", "接住星点"], ["guard-horns", "护角"], ["shy", "害羞", "表情"]
+    ],
+    lines: WHITE_DRAGON_LINES,
+    pools: {
+      idle: ["idle"], walk: ["walk"], drag: ["drag"], clicks: ["catch-star"],
+      pats: ["guard-horns"], smalls: ["stretch-wings", "read-star-map", "shy"], turns: [], sleeps: [], eats: []
+    },
+    anims: {}
+  },
+  {
+    id: "claude",
+    name: "Claude 娘",
+    styleLabel: "Q 版",
+    thumbnail: "claude-chibi.png",
+    assetPack: "pet-claude",
+    anchor: { x: 0.5, y: 369 / 384 },
+    shows: [
+      ["bookmark", "夹书签"], ["annotate", "认真批注"], ["floating-pages", "归还浮页"],
+      ["close-book-smile", "合书轻笑", "表情"], ["hide-behind-book", "害羞遮脸", "表情"]
+    ],
+    lines: CLAUDE_LINES,
+    pools: {
+      idle: ["idle"], walk: ["walk"], drag: ["drag"], clicks: ["bookmark"],
+      pats: ["close-book-smile"], smalls: ["annotate", "hide-behind-book"], turns: [], sleeps: [], eats: []
+    },
+    anims: {}
+  },
+  {
+    id: "claude-original",
+    name: "Claude 娘",
+    styleLabel: "原画",
+    thumbnail: "claude-original.png",
+    assetPack: "pet-claude-original",
+    anchor: { x: 0.5, y: 519 / 540 },
+    heightRatio: 0.78,
+    shows: [
+      ["bookmark", "夹书签"], ["annotate", "认真批注"], ["floating-pages", "归还浮页"],
+      ["soft-smile", "合书轻笑", "表情"], ["adjust-bow", "整理领结", "日常"]
+    ],
+    lines: CLAUDE_LINES,
+    pools: {
+      idle: ["idle"], walk: ["walk"], drag: ["drag"], clicks: ["bookmark"],
+      pats: ["soft-smile"], smalls: ["annotate", "adjust-bow"], turns: [], sleeps: [], eats: []
+    },
+    anims: {}
   }
 ];
 function petDef(id) {

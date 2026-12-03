@@ -18,9 +18,25 @@
 
 旧桌面动作的参考与源视频位于独立桌面仓库。小站的制作、打包与运行只读取本仓库的角色参考和 PNG 图集。 [桌面插件仓库](https://github.com/zhuba-Ahhh/dsh-pet)
 
-## 龙娘 Q 版
+## 龙娘
+
+### Q 版
 
 [运行图集](../douyin-interact-content/pet-white-dragon/assets/animations/)共 15 条。豆包 Seedream 5.5 新增了走路、提起悬空、摸头护角、疑惑歪头、犯困哈欠、舒展双翼、翻看星图和喝茶。每格 352 × 416，脚底基线为第 397 像素行。选中龙娘后加载独立分包，专用演出图集点选后解码。 [角色设定](character-guide.md#chatgpt-龙娘)
+
+### 原画
+
+从 [02 号成年白龙娘正面原图](character-art/white-dragon-original-reference.png)保留白裙、鳞尾和双翼比例。原画待机、走路、提起悬空、接住星点、护角、舒展双翼、翻看星图和害羞各有一张透明 PNG 图集。常规每格 396 × 540，展翼为 466 × 540，给翼尖留出空间。选择「原画」时加载独立分包。 [运行图集](../douyin-interact-content/pet-white-dragon-original/assets/animations/)
+
+## Claude 娘
+
+### Q 版
+
+从 11 号设定衍生 [Q 版定稿](character-art/claude-chibi-reference.png)，保留铜橙头发、菊花饰、披肩和纹章书。读书待机、抱书走路、提起护书、夹书签、合书轻笑、认真批注、害羞遮脸和归还浮页各有一张透明 PNG 图集，每格 320 × 384。 [运行图集](../douyin-interact-content/pet-claude/assets/animations/) · [角色设定](character-guide.md#claude)
+
+### 原画
+
+沿用 [11 号持书立绘](character-art/claude-original-reference.jpg)的长裙、披肩、菊花饰和铜橙长发。待机、抱书缓步、提起护书、夹书签、合书轻笑、认真批注、整理领结和归还浮页各有一张透明 PNG 图集。常规每格 342 × 540，归还浮页为 460 × 540，给纸页留出空间。原画分包在选择该形象时加载。 [运行图集](../douyin-interact-content/pet-claude-original/assets/animations/)
 
 ## 新资源的交付要求
 

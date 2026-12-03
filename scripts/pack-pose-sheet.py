@@ -14,6 +14,9 @@ CANVAS = {
     "xiaojing": (160, 182, 454 / 480),
     "rem": (144, 192, 439 / 480),
     "white-dragon": (352, 416, 397 / 416),
+    "white-dragon-original": (396, 540, 519 / 540),
+    "claude": (320, 384, 369 / 384),
+    "claude-original": (342, 540, 519 / 540),
 }
 
 

@@ -23,6 +23,18 @@
     {
       "name": "pet-white-dragon",
       "root": "pet-white-dragon/"
+    },
+    {
+      "name": "pet-white-dragon-original",
+      "root": "pet-white-dragon-original/"
+    },
+    {
+      "name": "pet-claude",
+      "root": "pet-claude/"
+    },
+    {
+      "name": "pet-claude-original",
+      "root": "pet-claude-original/"
     }
   ]
 }
