@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pyoxipng==9.1.1"]
+# ///
 """Validate the small-site product and preserve its host subpackage loader."""
 
 import argparse
@@ -15,6 +19,11 @@ def main():
     product = Path(__file__).resolve().parents[1] / "douyin-interact-content"
     if output.is_relative_to(product):
         parser.error("ZIP 需输出到运行包目录之外")
+    try:
+        from oxipng import optimize_from_memory
+    except ModuleNotFoundError:
+        parser.error("缺少 pyoxipng，请用 uv run --script scripts/pack-pet.py <输出 ZIP> 打包")
+
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temporary:
         work = Path(temporary)
@@ -26,6 +35,11 @@ def main():
                     continue
                 if file.suffix.lower() in {".webm", ".mp4", ".mov", ".m4v"}:
                     raise SystemExit(f"运行包使用 PNG 动作图集，请移出视频资源：{path}")
+                if file.suffix.lower() == ".png":
+                    original = file.read_bytes()
+                    optimized = optimize_from_memory(original, level=2, optimize_alpha=False)
+                    archive.writestr(path.as_posix(), min((original, optimized), key=len))
+                    continue
                 archive.write(file, path.as_posix())
 
         check = subprocess.run(
@@ -39,7 +53,8 @@ def main():
         # CLI pack replaces H5 game.js with a bootstrap that loads only the detail package.
         with ZipFile(checked) as validated, ZipFile(final, "w", ZIP_DEFLATED) as archive:
             for item in validated.infolist():
-                archive.writestr(item, bootstrap if item.filename == "game.js" else validated.read(item))
+                data = bootstrap if item.filename == "game.js" else validated.read(item)
+                archive.writestr(item, data, compress_type=ZIP_DEFLATED, compresslevel=9)
 
         size = final.stat().st_size
         if size > 50_000_000:

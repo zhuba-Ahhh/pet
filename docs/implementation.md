@@ -59,10 +59,10 @@
 
 ## 5. 打包和验收
 
-现有产物可直接导入小站模拟器。出包时从仓库根目录运行以下命令。脚本先用抖音 CLI 校验和打包，再把项目的启动入口写回 ZIP，保留角色分包加载能力。用生成的 ZIP 开启模拟器或在抖音后台导入。
+现有产物可直接导入小站模拟器。安装 `uv` 和抖音互动 CLI 后，从仓库根目录运行以下命令。`uv` 为打包脚本提供固定版本的 Oxipng。脚本先无损压缩临时副本里的 PNG，再用抖音 CLI 校验和打包，最后恢复项目的启动入口以保留角色分包加载。PNG 尺寸、颜色和透明度保持一致。用生成的 ZIP 开启模拟器或在抖音后台导入。
 
 ```sh
-python3 scripts/pack-pet.py /tmp/window-guests.zip
+uv run --script scripts/pack-pet.py /tmp/window-guests.zip
 ```
 
 | 验收场景 | 通过标准 |
