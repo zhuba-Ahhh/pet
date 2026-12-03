@@ -129,7 +129,7 @@ function createScene() {
   return {
     mount(hostApp) {
       app2 = hostApp;
-      ocean = app2.loadArt("assets/scenes/ocean.jpg");
+      ocean = app2.loadArt("assets/backgrounds/shallow-sea.jpg");
       syncStage();
       app2.invalidate();
     },

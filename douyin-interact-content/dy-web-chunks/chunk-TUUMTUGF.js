@@ -130,22 +130,22 @@ var PETS = [
     id: DEFAULT_APPEARANCE,
     name: "大鲸鱼",
     styleLabel: "原画",
-    thumbnail: "whale.png",
+    thumbnail: "xiaojing-original.png",
     assetPack: "pet-xiaojing-original",
     shows: [["window-idle", "窗边小憩"], ["small-d", "提裙行礼"], ["click-d", "挥挥手"], ["small-g", "摇扇纳凉"], ["eat-a", "吃白饭"], ["eat-b", "吃糖葫芦"]],
     anchor: { x: 107 / 218, y: 380 / 384 },
     heightRatio: 0.78,
     pools: XIAOJING_POOLS,
     anims: {
-      idle: { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: true, speed: 1 },
-      "window-idle": { src: "assets/anim/xiaojing-original/idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: false, speed: 1 }
+      idle: { src: "assets/animations/xiaojing-original/idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: true, speed: 1 },
+      "window-idle": { src: "assets/animations/xiaojing-original/idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: false, speed: 1 }
     }
   },
   {
     id: "xiaojing",
     name: "喔鲸鲸",
     styleLabel: "Q 版",
-    thumbnail: "chibi.png",
+    thumbnail: "xiaojing-chibi.png",
     assetPack: "pet-xiaojing",
     anchor: { x: 0.5, y: 454 / 480 },
     shows: [["eat-a", "吃白饭"], ["eat-b", "吃糖葫芦"], ["flute", "吹笛子"], ["violin", "拉小提琴"], ["pet-cat", "摸猫"], ["maid-dance", "女仆舞"]],
@@ -178,7 +178,7 @@ var PETS = [
   {
     id: "rem",
     name: "\u82B1\u5AC1\u857E\u59C6",
-    thumbnail: "rem.png",
+    thumbnail: "rem-bridal.png",
     assetPack: "pet-rem",
     anchor: { x: 0.5, y: 439 / 480 },
     shows: [["eat-a", "吃白饭"], ["eat-b", "吃冰淇淋"], ["serve-tea", "端茶"], ["heart-hands", "比心"], ["blow-bubbles", "吹泡泡"], ["magic-flower", "变出花"]],
@@ -524,7 +524,7 @@ function createPet(store, options) {
         const timeout = __douyinInteractBridgeWin.setTimeout(() => finish(false), 10000);
         image.onload = () => finish(true);
         image.onerror = () => finish(false);
-        image.src = anim.src || def.assetPack + "/assets/anim/" + slot + ".png";
+        image.src = anim.src || def.assetPack + "/assets/animations/" + (anim.file || slot + ".png");
       })).catch(error => {
         __douyinInteractBridgeWin.console.warn("[pet] 分包读取失败", def.assetPack, error);
         return false;

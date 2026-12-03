@@ -8,17 +8,19 @@
 
 | 资源 | 位置与加载方式 |
 | --- | --- |
-| Feed 待机和浅海背景 | 主包的 [大鲸鱼待机](../douyin-interact-content/assets/anim/xiaojing-original/idle.png) 与 [浅海背景](../douyin-interact-content/assets/scenes/ocean.jpg)。待机图集为 24 帧透明索引 PNG，每帧 363 × 640，按 6 fps 播放。详情待机和「窗边小憩」共用这张图集 |
-| 详情背景与头像 | [窗边背景](../douyin-interact-content/detail/assets/scenes/) 和[头像缩略图](../douyin-interact-content/detail/assets/ui/)随详情加载 |
-| 大鲸鱼原画版 | [交互图集](../douyin-interact-content/pet-xiaojing-original/assets/anim/)共 21 条，来自豆包 Seedream 5.5。进入详情后加载。走路和转身为 12 帧，其余为 6 或 8 帧 |
-| 喔鲸鲸 Q 版与花嫁蕾姆 | [喔鲸鲸图集](../douyin-interact-content/pet-xiaojing/assets/anim/) 114 条、[蕾姆图集](../douyin-interact-content/pet-rem/assets/anim/) 75 条，均为 8 帧透明 PNG，按角色加载 |
+| Feed 待机和浅海背景 | 主包的 [大鲸鱼待机](../douyin-interact-content/assets/animations/xiaojing-original/idle.png) 与 [浅海背景](../douyin-interact-content/assets/backgrounds/shallow-sea.jpg)（887 × 1774）。待机图集为 24 帧透明索引 PNG，每帧 363 × 640，按 6 fps 播放。详情待机和「窗边小憩」共用这张图集 |
+| 详情背景与头像 | [窗边背景](../douyin-interact-content/detail/assets/backgrounds/sunlit-window.jpg)（887 × 1774）和[头像缩略图](../douyin-interact-content/detail/assets/thumbnails/)随详情加载 |
+| 大鲸鱼原画版 | [交互图集](../douyin-interact-content/pet-xiaojing-original/assets/animations/)共 21 条，来自豆包 Seedream 5.5。进入详情后加载。走路和转身为 12 帧，其余为 6 或 8 帧 |
+| 喔鲸鲸 Q 版与花嫁蕾姆 | [喔鲸鲸图集](../douyin-interact-content/pet-xiaojing/assets/animations/) 114 条、[蕾姆图集](../douyin-interact-content/pet-rem/assets/animations/) 75 条，均为 8 帧透明 PNG，按角色加载。各有 26 套常用动作采用高清帧，分别为 320 × 364 和 288 × 384 |
 | 动作配置 | [动作清单](../douyin-interact-content/detail/dy-web-chunks/pose-atlases.js)集中登记动作 ID、名称、分类、格数和播放时序。演出图集在点选后解码，播放完成后释放 |
+
+运行资源按用途放入 `assets/animations/`、`assets/backgrounds/` 和 `assets/thumbnails/`。角色分包沿用现有标识。每个动作文件用小写英文和连字符命名，名称与动作 ID 不同时由动作清单的 `file` 字段关联。
 
 旧桌面动作的参考与源视频位于独立桌面仓库。小站的制作、打包与运行只读取本仓库的角色参考和 PNG 图集。 [桌面插件仓库](https://github.com/zhuba-Ahhh/dsh-pet)
 
 ## 龙娘 Q 版
 
-[运行图集](../douyin-interact-content/pet-white-dragon/assets/anim/)共 15 条。豆包 Seedream 5.5 新增了走路、提起悬空、摸头护角、疑惑歪头、犯困哈欠、舒展双翼、翻看星图和喝茶。每格 352 × 416，脚底基线为第 397 像素行。选中龙娘后加载独立分包，专用演出图集点选后解码。 [角色设定](character-guide.md#chatgpt-龙娘)
+[运行图集](../douyin-interact-content/pet-white-dragon/assets/animations/)共 15 条。豆包 Seedream 5.5 新增了走路、提起悬空、摸头护角、疑惑歪头、犯困哈欠、舒展双翼、翻看星图和喝茶。每格 352 × 416，脚底基线为第 397 像素行。选中龙娘后加载独立分包，专用演出图集点选后解码。 [角色设定](character-guide.md#chatgpt-龙娘)
 
 ## 新资源的交付要求
 

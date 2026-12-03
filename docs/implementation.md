@@ -28,7 +28,7 @@
 
 ## 2. 接入角色和形象
 
-「选来客」网格读取 [`PET_GROUPS`](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L109)。每组登记角色 ID、显示名、网格头像对应的形象 ID，以及已上线的形象 ID 列表，第一项是默认形象。每个形象在同一文件的 `PETS` 内配置缩略图、显示锚点和动作资源。缩略图放在 `detail/assets/ui/`，PNG 动作放在 `<assetPack>/assets/anim/`。新增分包同时登记 `game.json` 并加入 `game.js` 入口。
+「选来客」网格读取 [`PET_GROUPS`](../douyin-interact-content/dy-web-chunks/chunk-TUUMTUGF.js#L109)。每组登记角色 ID、显示名、网格头像对应的形象 ID，以及已上线的形象 ID 列表，第一项是默认形象。每个形象在同一文件的 `PETS` 内配置缩略图、显示锚点和动作资源。缩略图放在 `detail/assets/thumbnails/`，PNG 动作放在 `<assetPack>/assets/animations/`。新增分包同时登记 `game.json` 并加入 `game.js` 入口。
 
 存档继续使用原有的 `character` 记录当前形象，新增 `appearances` 按角色记录上次成功切换的形象。旧存档用 `character` 恢复当前形象，新角色从自己的默认形象开始。
 

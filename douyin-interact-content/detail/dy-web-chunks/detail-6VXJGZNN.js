@@ -525,10 +525,10 @@ function createScene() {
           gestureHint = GESTURE_HINT_SECONDS;
         }
       }
-      ocean = app.loadArt("assets/scenes/ocean.jpg");
-      windowArt = app.loadArt("detail/assets/scenes/window.jpg");
+      ocean = app.loadArt("assets/backgrounds/shallow-sea.jpg");
+      windowArt = app.loadArt("detail/assets/backgrounds/sunlit-window.jpg");
       thumbs = Object.fromEntries(PET_GROUPS.flatMap(group => group.appearances.map(id =>
-        [id, app.loadArt("detail/assets/ui/" + petDef(id).thumbnail)]
+        [id, app.loadArt("detail/assets/thumbnails/" + petDef(id).thumbnail)]
       )));
       syncStage();
       app.invalidate();
