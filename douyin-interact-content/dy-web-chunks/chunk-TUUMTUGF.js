@@ -189,9 +189,12 @@ const DADA_LINES = {
   pat: ["嗯，轻一点就好。"],
   drop: ["好了，站稳啦。"],
   actions: {
-    idle: ["哒，你在叫我吗？", "小鲸也听见了。"],
     walk: ["我跟着你走。", "慢一点，等我。"],
-    drag: ["轻一点，尾巴还悬着呢。", "等等，我扶一下小鲸。"]
+    drag: ["轻一点，尾巴还悬着呢。", "等等，我扶一下小鲸。"],
+    "hug-charm": ["小鲸在这儿，抱稳了。", "哒，别把小鲸弄掉啦。"],
+    "listen-water": ["嘘，我听见水声了。", "那边有小小的水声。"],
+    "shy-smile": ["哒……我有点害羞。", "再轻轻摸一下也好。"],
+    "sleepy-yawn": ["哈啊……借我眯一会儿。", "先闭一下眼睛。"]
   }
 };
 const REM_LINES = {
@@ -335,9 +338,12 @@ var PETS = [
     thumbnail: "xiaojing-dada.png",
     assetPack: "pet-xiaojing-dada",
     anchor: { x: 0.5, y: 495 / 512 },
-    shows: [],
+    shows: [["listen-water", "偏头听水", "日常"], ["hug-charm", "护住小鲸", "日常"], ["shy-smile", "害羞轻笑", "表情"], ["sleepy-yawn", "掩袖打哈欠", "表情"]],
     lines: DADA_LINES,
-    pools: { idle: ["idle"], walk: ["idle"], drag: ["idle"], clicks: [], pats: [], smalls: [], turns: [], sleeps: [], eats: [] },
+    pools: {
+      idle: ["idle"], walk: ["idle"], drag: ["idle"], clicks: ["hug-charm"], pats: ["shy-smile"],
+      smalls: ["listen-water", "sleepy-yawn"], turns: [], sleeps: [], eats: []
+    },
     anims: { idle: { frames: 1, columns: 1, w: 377, h: 512, fps: 1, loop: true } }
   },
   {

@@ -12,6 +12,7 @@ from PIL import Image
 CANVAS = {
     "xiaojing-original": (288, 384, 376 / 384),
     "xiaojing": (160, 182, 454 / 480),
+    "xiaojing-dada": (377, 512, 495 / 512),
     "rem": (144, 192, 439 / 480),
     "white-dragon": (352, 416, 397 / 416),
     "white-dragon-original": (396, 540, 519 / 540),

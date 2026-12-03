@@ -12,7 +12,7 @@
 | 详情背景与头像 | [窗边背景](../douyin-interact-content/detail/assets/backgrounds/sunlit-window.jpg)（887 × 1774）和[头像缩略图](../douyin-interact-content/detail/assets/thumbnails/)随详情加载 |
 | 大鲸鱼原画版 | [原画分包](../douyin-interact-content/pet-xiaojing-original/assets/animations/)包含 21 条交互图集和 640 档待机。原画待机和「窗边小憩」共用 24 帧透明 PNG，每帧 363 × 640，按 6 fps 播放 |
 | 深深与花嫁蕾姆 | [深深动作](../douyin-interact-content/pet-xiaojing/assets/animations/)与 [蕾姆图集](../douyin-interact-content/pet-rem/assets/animations/)按角色加载。各有 26 套常用动作采用高清帧，分别为 320 × 364 和 288 × 384 |
-| 哒哒 | 按 V4 Flash 预览版正面立绘制作 [透明 PNG](../douyin-interact-content/pet-xiaojing-dada/assets/animations/idle.png)，选中后加载独立分包。当前用单张立绘支持呼吸和基础互动。 [B 站原帖](https://www.bilibili.com/opus/1234477753856688168) |
+| 哒哒 | [独立分包](../douyin-interact-content/pet-xiaojing-dada/assets/animations/)包含透明待机立绘和偏头听水、护住小鲸、害羞轻笑、掩袖打哈欠四套动作。动作每套 6 帧，每格 377 × 512。 [B 站原帖](https://www.bilibili.com/opus/1234477753856688168) |
 | 动作配置 | [动作清单](../douyin-interact-content/detail/dy-web-chunks/pose-atlases.js)集中登记动作 ID、名称、分类、格数和播放时序。演出图集在点选后解码，播放完成后释放 |
 
 运行资源按用途放入 `assets/animations/`、`assets/backgrounds/` 和 `assets/thumbnails/`。角色分包沿用现有标识。每个动作文件用小写英文和连字符命名，名称与动作 ID 不同时由动作清单的 `file` 字段关联。

@@ -159,6 +159,12 @@ module.exports = {
     ["desktop-d31448ae87ce", "骑木马", "玩耍", 8, {"file": "ride-rocking-horse.png", "w": 160, "h": 182, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
     ["desktop-9b2bd559f9d4", "鲸鱼吐泡泡特效", "玩耍", 8, {"file": "whale-blow-bubbles.png", "w": 160, "h": 182, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}]
   ],
+  "xiaojing-dada": [
+    ["listen-water", "偏头听水", null, 6, {"w": 377, "h": 512, "columns": 3, "fps": 4.411764705882352, "loop": false, "duration": 1.36, "frameStarts": [0.0, 0.1, 0.285, 0.565, 1.015, 1.255], "speed": 1}],
+    ["hug-charm", "护住小鲸", null, 6, {"w": 377, "h": 512, "columns": 3, "fps": 4.545454545454545, "loop": false, "duration": 1.32, "frameStarts": [0.0, 0.08, 0.235, 0.515, 1.005, 1.22], "speed": 1}],
+    ["shy-smile", "害羞轻笑", null, 6, {"w": 377, "h": 512, "columns": 3, "fps": 4.615384615384615, "loop": false, "duration": 1.3, "frameStarts": [0.0, 0.08, 0.24, 0.51, 0.99, 1.2], "speed": 1}],
+    ["sleepy-yawn", "掩袖打哈欠", null, 6, {"w": 377, "h": 512, "columns": 3, "fps": 4.195804195804196, "loop": false, "duration": 1.43, "frameStarts": [0.0, 0.1, 0.31, 0.575, 1.035, 1.315], "speed": 1}]
+  ],
   "rem": [
     ["desktop-115efb76e494", "吹气球", "玩耍", 8, {"file": "inflate-balloon.png", "w": 144, "h": 192, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],
     ["desktop-07fdcb83af42", "生日蛋糕", "节日", 8, {"file": "birthday-cake.png", "w": 144, "h": 192, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],

@@ -30,6 +30,8 @@ python scripts/pack-pose-sheet.py /tmp/model-pose.png /tmp/juggle.png \
 
 脚本输出 `juggle.png` 和 `juggle.json`。大鲸鱼原画版的新图集每格 288 × 384，为侧身、发梢和尾巴留出空间。脚本默认给喔鲸鲸 Q 版导出 160 × 182、花嫁蕾姆导出 144 × 192、龙娘 Q 版导出 352 × 416、龙娘原画导出 396 × 540、Claude 娘 Q 版导出 320 × 384、原画导出 342 × 540。已接入的高清常用动作从原始分镜重切，喔鲸鲸 Q 版为 320 × 364，花嫁蕾姆为 288 × 384。整段共用裁切范围和缩放值。用 `--grid 3 2` 或 `--grid 4 3` 设置格子排布，省略时为 4 列 × 2 行。`--holds` 按帧顺序提供毫秒值，与格数一一对应。循环动作加 `--loop`。
 
+哒哒用 `--pet xiaojing-dada --grid 3 2` 导出，每格 377 × 512，与待机立绘共用脚底锚点。四套动作的起势和收势都回到待机姿势。
+
 ## 接入与验收
 
 1. 将 PNG 放进对应角色分包的 `assets/animations/`，使用小写英文和连字符描述动作，例如 `juggle-three-balls.png`。将导出的 JSON 取帧参数写入[详情动作清单](../douyin-interact-content/detail/dy-web-chunks/pose-atlases.js)。分包中只放运行需要的 PNG，动作 ID 沿用现有配置。图集文件名与 ID 有差异时，在该条动作的取帧配置中填写 `file`（含扩展名）。
