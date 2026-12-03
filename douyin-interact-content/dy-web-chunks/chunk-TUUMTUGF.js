@@ -717,6 +717,10 @@ function createPet(store, options) {
   let lastSound = 0;
   let ac = null;
   let lastIdleSlot = null;
+  let voiceClipsByAppearance = null;
+  let voiceEnabled = false;
+  let voiceAudio = null;
+  let voiceRequest = 0;
   function pet() {
     return petDef(displayedId);
   }
@@ -784,6 +788,7 @@ function createPet(store, options) {
   async function showAppearance(id, save = false) {
     const choice = petDef(id);
     if (pendingAppearance?.id === choice.id && (!save || pendingAppearance.save)) return;
+    if (choice.id !== displayedId) stopVoice();
     if (choice.id === displayedId && sheetOf(choice.pools.idle[0])) {
       pendingAppearance = null;
       failedAppearance = null;
@@ -926,9 +931,36 @@ function createPet(store, options) {
   }
   function say(text, ttl, ambient = false) {
     if (ambient && P.bubble && !P.bubble.ambient) return;
+    const voice = canPlayVoice() ? voiceClipsByAppearance[displayedId][text] : null;
+    if (voice) {
+      ttl = Math.max(ttl, voice[1]);
+      void playVoice(voice[0]);
+    }
     P.nextSay = null;
     P.bubble = { text, t: 0, ttl, gone: 0, lines: null, fontKey: "", ambient };
     quiet(ambient);
+  }
+  function canPlayVoice() {
+    return voiceEnabled && P.mode === "detail" && voiceClipsByAppearance?.[displayedId] &&
+      !store.state.muted && !pendingAppearance && typeof __douyinInteractBridgeWin.Audio === "function";
+  }
+  function stopVoice() {
+    voiceRequest += 1;
+    voiceAudio?.pause();
+  }
+  async function playVoice(file) {
+    stopVoice();
+    const request = voiceRequest;
+    try {
+      const pack = pet().assetPack;
+      await __douyinInteractBridgeLoadPackage?.(pack);
+      if (request !== voiceRequest || !canPlayVoice()) return;
+      voiceAudio ??= new __douyinInteractBridgeWin.Audio();
+      voiceAudio.src = pack + "/assets/voice/" + file;
+      await voiceAudio.play();
+    } catch (error) {
+      if (request === voiceRequest) __douyinInteractBridgeWin.console.warn("[pet] 台词音频播放失败", file, error);
+    }
   }
   function sayAction(slot, ttl, ambient = false) {
     const lines = pet().lines.actions[slot];
@@ -1059,7 +1091,7 @@ function createPet(store, options) {
     src.start(t);
     src.stop(t + dur + 0.02);
   }
-  function hiss(withSound) {
+  function hiss(withSound, playEffect = true) {
     if (P.state === "hiss") {
       P.stateT = 0;
       playAnim(P.animName);
@@ -1068,7 +1100,7 @@ function createPet(store, options) {
     }
     spawnMarks();
     const now = P.t;
-    if (withSound !== false && !store.state.muted && now - lastSound > 0.32) {
+    if (playEffect && withSound !== false && !store.state.muted && now - lastSound > 0.32) {
       lastSound = now;
       playHiss();
     }
@@ -1148,7 +1180,7 @@ function createPet(store, options) {
     P.lastTapAt = now;
     P.taps += 1;
     P.tapResetT = TAP_RESET;
-    hiss(!!dialogue.classicReactions);
+    hiss(!!dialogue.classicReactions, !canPlayVoice());
     const lines = P.taps >= 6 ? dialogue.angry : P.taps >= 3 ? dialogue.tap2 : null;
     if (lines) say(pick(lines), 1.8);
     else sayAction(P.animName, 1.8);
@@ -1157,7 +1189,8 @@ function createPet(store, options) {
     if (P.dragging) return;
     setState("happy");
     sayAction(P.animName, 1.25);
-    P.nextSay = { t: 1.25, text: pick(pet().lines.pat), ttl: 1.6 };
+    const delay = canPlayVoice() ? Math.max(1.25, P.bubble?.ttl ?? 0) : 1.25;
+    P.nextSay = { t: delay, text: pick(pet().lines.pat), ttl: 1.6 };
     quiet();
   }
   function beginDrag() {
@@ -1722,6 +1755,15 @@ function createPet(store, options) {
     resetIdleAction,
     render,
     hit,
+    setVoiceClips(clips) {
+      stopVoice();
+      voiceEnabled = false;
+      voiceClipsByAppearance = clips;
+    },
+    enableVoice() {
+      voiceEnabled = true;
+    },
+    stopVoice,
     selectAppearance(id) {
       if (P.mode === "detail") void showAppearance(id, true);
     },

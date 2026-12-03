@@ -238,6 +238,7 @@ function layoutBox() {
 }
 var whale = (0, import_chunk_TUUMTUGF.createWhaleStore)(function() {
   app.pet.applyScale();
+  if (whale.state.muted) app.pet.stopVoice();
   if (readyCalled) app.pet.syncFeedAppearance();
   invalidate();
 });

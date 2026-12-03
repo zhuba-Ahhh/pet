@@ -32,6 +32,10 @@ const {
   inside, petDef, petGroup, roundRect2
 } = require("../../dy-web-chunks/chunk-TUUMTUGF.js");
 const poseAtlases = require("./pose-atlases.js");
+const voiceClipsByAppearance = {
+  xiaojing: require("./shenshen-voice.js"),
+  "xiaojing-original": require("./whale-original-voice.js")
+};
 for (const [id, entries] of Object.entries(poseAtlases)) {
   const pet = petDef(id);
   for (const [slot, name, group, frames, atlas] of entries) {
@@ -301,7 +305,8 @@ function createScene() {
     } else if (id === "center") app.pet.center();
     else if (id === "hiss") app.pet.hiss(true);
     else if (id === "sound") {
-      if (!whale.toggleMuted()) app.pet.hiss(true);
+      if (whale.toggleMuted()) app.pet.stopVoice();
+      else app.pet.hiss(true);
     }
     syncStage();
     app.vibrate();
@@ -311,6 +316,7 @@ function createScene() {
   function pointer(type, point) {
     if (!app.box) return;
     if (type === "pointerdown") {
+      app.pet.enableVoice();
       app.pet.resetIdleAction();
       gestureHint = 0;
       const ui = layout();
@@ -525,6 +531,7 @@ function createScene() {
   return {
     mount(hostApp) {
       app = hostApp;
+      app.pet.setVoiceClips(voiceClipsByAppearance);
       if (!gestureHintSeen) {
         gestureHintSeen = true;
         try {
@@ -551,11 +558,13 @@ function createScene() {
     },
     unmount() {
       cancelPress();
+      app.pet.setVoiceClips(null);
       pendingShow = null;
       panel = "";
       panelTransition = null;
     },
     onHide() {
+      app.pet.stopVoice();
       app.pet.resetIdleAction();
       if (panel === "shows") {
         pendingShow = null;
