@@ -34,6 +34,6 @@ python scripts/pack-pose-sheet.py /tmp/model-pose.png /tmp/juggle.png \
 
 ## 接入与验收
 
-1. 将 PNG 放进对应角色分包的 `assets/animations/`，使用小写英文和连字符描述动作，例如 `juggle-three-balls.png`。待机的取帧参数放在 Feed 和详情共用的 `PETS` 配置中，其他动作写入[详情动作清单](../douyin-interact-content/detail/dy-web-chunks/pose-atlases.js)。分包中只放运行需要的 PNG，动作 ID 沿用现有配置。图集文件名与 ID 有差异时，在该条动作的取帧配置中填写 `file`（含扩展名）。
+1. 将 PNG 放进对应角色分包的 `assets/animations/`，使用小写英文和连字符描述动作，例如 `juggle-three-balls.png`。待机的取帧参数放在 Feed 和详情共用的 `PETS` 配置中，其他动作写入[详情动作清单](../douyin-interact-content/detail/dy-web-chunks/pose-atlases.js)。分包中只放运行需要的 PNG。新增演出用去掉扩展名的文件名作为动作 ID，例如 `juggle-three-balls`，台词也使用该 ID。替换已有图集时沿用动作 ID，文件名与 ID 有差异时填写 `file`（含扩展名）。
 2. 在模拟器里检查浅海、窗边和透明背景。核对白色头饰、围裙和袜子、首尾姿势、脚底位置、道具和动作结束后回到待机。
 3. 按[打包和验收](implementation.md#5-打包和验收)导出 ZIP。打包时会无损压缩图集。运行包只放图集与配置，生图原图和分镜留在制作目录。ZIP 上限为 50 MB，逐角色查看分包体积。

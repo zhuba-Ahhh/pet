@@ -176,10 +176,10 @@ const XIAOJING_LINES = {
     violin: ["这一弓，轻一点。", "等最后一声落下。"],
     "pet-cat": ["嘘，让它先闻闻手。", "它蹭过来了……别笑。"],
     "maid-dance": ["裙摆会跟上我的。", "……漏了一拍也不许笑。"],
-    "desktop-faf353589f1b": ["一、二……第三个也接住了。", "哼，接得还行吧？"],
-    "desktop-50737d7c654e": ["闻到米饭香了。开饭了吗？", "碗拿来了，我先等着。"],
-    "desktop-92a60895a0cd": ["咚。尾巴有它自己的想法。", "喂，地板没事吧？"],
-    "desktop-9b2bd559f9d4": ["嘘，这颗泡泡还没破。", "看它飘到窗边去了。"]
+    "juggle-three-balls": ["一、二……第三个也接住了。", "哼，接得还行吧？"],
+    "await-meal": ["闻到米饭香了。开饭了吗？", "碗拿来了，我先等着。"],
+    "slap-floor-with-tail": ["咚。尾巴有它自己的想法。", "喂，地板没事吧？"],
+    "whale-blow-bubbles": ["嘘，这颗泡泡还没破。", "看它飘到窗边去了。"]
   }
 };
 const DADA_LINES = {
@@ -232,10 +232,10 @@ const REM_LINES = {
     "heart-hands": ["这颗心送给您。", "嗯，刚好是心的形状。"],
     "blow-bubbles": ["轻一点，它就飞起来了。", "那颗泡泡里有彩虹。"],
     "magic-flower": ["手心里开了一朵。", "这朵花，蕾姆想送给您。"],
-    "desktop-bfe7d751222e": ["请收下这束花。", "蕾姆挑了今早开的花。"],
-    "desktop-07fdcb83af42": ["许个愿吧，蕾姆等您。", "今天第一块蛋糕给您。"],
-    "desktop-02c597c63f23": ["让蕾姆把这里抚平。", "裙摆理好了，久等啦。"],
-    "desktop-e1209f84a5fe": ["头纱的边角翘起来了。", "这边别好，就不会滑了。"]
+    "greet-with-bouquet": ["请收下这束花。", "蕾姆挑了今早开的花。"],
+    "birthday-cake": ["许个愿吧，蕾姆等您。", "今天第一块蛋糕给您。"],
+    "smooth-skirt": ["让蕾姆把这里抚平。", "裙摆理好了，久等啦。"],
+    "adjust-veil": ["头纱的边角翘起来了。", "这边别好，就不会滑了。"]
   }
 };
 const WHITE_DRAGON_LINES = {
@@ -299,7 +299,7 @@ var PETS = [
   {
     id: DEFAULT_APPEARANCE,
     name: "深深",
-    styleLabel: "Q 版深深",
+    styleLabel: "深深",
     thumbnail: "xiaojing-chibi.png",
     assetPack: "pet-xiaojing",
     anchor: { x: 0.5, y: 454 / 480 },
@@ -868,12 +868,12 @@ function createPet(store, options) {
     stage.w = Math.max(1, stage.right - stage.left);
     stage.h = Math.max(1, stage.bottom - stage.top);
     stage.preferredHeight = rect.preferredHeight;
-    const modeChanged = mode && mode !== P.mode;
+    const previousMode = P.mode;
     P.mode = mode || P.mode;
     P.hasStage = true;
     P.dragging = false;
     applyScale();
-    if (modeChanged) {
+    if (P.mode !== previousMode) {
       resetIdleAction();
       if (P.mode === "feed") {
         releaseShow();
@@ -883,7 +883,9 @@ function createPet(store, options) {
       }
       pendingAppearance = null;
       failedAppearance = null;
-      void showAppearance(P.mode === "feed" && followFeedSelection ? store.state.character : DEFAULT_APPEARANCE);
+      const enteringDetailFromFeed = P.mode === "detail" && previousMode === "feed";
+      const appearance = enteringDetailFromFeed ? displayedId : DEFAULT_APPEARANCE;
+      void showAppearance(P.mode === "feed" && followFeedSelection ? store.state.character : appearance);
     }
   }
   function specials() {
