@@ -126,19 +126,129 @@ const XIAOJING_POOLS = {
   sleeps: ["sleep"],
   eats: ["eat-a", "eat-b"]
 };
+const XIAOJING_LINES = {
+  classicReactions: true,
+  greet: ["喂，今天吃饭了吗？", "窗边还有位置。", "……你回来啦。"],
+  idle: ["水凉了，要换一杯吗？", "听，水在响。", "再坐一会儿吧。", "……有点想吃白饭。", "我刚刚没在发呆。"],
+  tap2: ["别、别一直戳耳鳍！", "哼，衣角都乱了。", "手先放一放。"],
+  angry: ["哼，我的白饭不给你了。", "再戳就甩尾巴啦！", "……我要换个座位。"],
+  jump: ["尾巴差点碰到杯子！", "喂，差点跳太高了！", "……我站稳了。"],
+  pat: ["……哼，还行。", "轻一点就好。", "……可以再一下。"],
+  drop: ["呼，站稳了。", "哼，裙摆都皱了。", "下回记得先说。"],
+  actions: {
+    walk: ["等等我，裙摆有点长。", "这边走，别踩到尾巴。"],
+    drag: ["喂，尾巴还悬着呢！", "放我下来，裙摆要乱了。", "轻点，我又不会游走。"],
+    "click-a": ["哼，只跳一下哦。", "呀，脚自己弹起来了。"],
+    "click-b": ["……我才没被吓到。", "喂，怎么突然伸手！"],
+    "click-c": ["哼，耳鳍不能乱碰。", "你再戳，我就转过去。"],
+    "click-d": ["喂，我在这儿。", "挥过手了，看见没？"],
+    "click-e": ["好痒……停一下！", "唔，那里会痒啦。"],
+    "pat-a": ["呀！我还没准备好。", "先说一声嘛。"],
+    "pat-b": ["唔……再伸一下。", "肩膀松一点了。"],
+    "small-a": ["哼哼……不许笑。", "这段只哼给你听。"],
+    "small-b": ["咚、咚，听得见吗？", "跟我敲两下。"],
+    "small-c": ["哈啊……阳光太暖了。", "……借我眯一会儿。"],
+    "small-d": ["裙摆理好了，欢迎回来。", "这次行礼没踩到裙边。"],
+    "small-e": ["耳鳍这边翘起来了。", "……头饰戴正了吗？"],
+    "small-f": ["再敲两下就好。", "嘘，差一点就写完了。"],
+    "small-g": ["风分你一点。", "这边凉快，过来坐。"],
+    "small-h": ["咦，刚才谁走过去了？", "我看看窗外就好。"],
+    turn: ["喂，看尾巴往哪边摆。", "转完了，裙摆还好吧？"],
+    sleep: ["唔……白饭先留着。", "……就闭一下眼睛。"],
+    "window-idle": ["陪我听会儿水声。", "阳光刚好，坐一会儿？"],
+    "eat-a": ["是白饭啊……那我吃一口。", "我自己捧着碗就好。"],
+    "eat-b": ["糖壳咬起来脆脆的。", "嘶……里面有点酸。"],
+    flute: ["等我换口气，再吹一段。", "这句吹给你听。"],
+    violin: ["这一弓，轻一点。", "等最后一声落下。"],
+    "pet-cat": ["嘘，让它先闻闻手。", "它蹭过来了……别笑。"],
+    "maid-dance": ["裙摆会跟上我的。", "……漏了一拍也不许笑。"],
+    "desktop-faf353589f1b": ["一、二……第三个也接住了。", "哼，接得还行吧？"],
+    "desktop-50737d7c654e": ["闻到米饭香了。开饭了吗？", "碗拿来了，我先等着。"],
+    "desktop-92a60895a0cd": ["咚。尾巴有它自己的想法。", "喂，地板没事吧？"],
+    "desktop-9b2bd559f9d4": ["嘘，这颗泡泡还没破。", "看它飘到窗边去了。"]
+  }
+};
+const REM_LINES = {
+  classicReactions: true,
+  greet: ["您回来啦，窗边请坐。", "辛苦了，先歇一歇吧。", "蕾姆给您留了个位置。"],
+  idle: ["阳光落在花瓣上了。", "您慢慢说，蕾姆听着。", "帘子轻轻动了一下。", "今天的窗边真暖和。", "要添一点茶吗？"],
+  tap2: ["等等，花饰要歪了。", "蕾姆在呢，叫一声就好。", "袖口有些皱了呢。"],
+  angry: ["蕾姆要先把裙子理好。", "请留一点地方给裙摆。", "蕾姆也会小小地生气哦。"],
+  jump: ["呀，花瓣要掉下来啦！", "蕾姆的裙摆飘起来了。", "呼，发饰还在。"],
+  pat: ["蕾姆把这份心意收好啦。", "嗯，今天也辛苦了。", "蕾姆会继续加油的。"],
+  drop: ["谢谢，蕾姆站稳了。", "呼，裙摆落下来了。", "让蕾姆理一理裙边吧。"],
+  actions: {
+    walk: ["蕾姆提好裙摆就来。", "您慢一点，蕾姆跟得上。"],
+    drag: ["请慢一点，裙摆会散开。", "呀，蕾姆先扶住花饰。", "能轻轻放下蕾姆吗？"],
+    "click-a": ["蕾姆……有点害羞。", "您一直看着，蕾姆会脸红。"],
+    "click-b": ["蕾姆在这里，您看见了吗？", "欢迎回来，窗边有空位。"],
+    "click-c": ["呵呵，您也笑了呢。", "让蕾姆笑得停不下来。"],
+    "click-d": ["唔，蕾姆要鼓一下脸。", "这次蕾姆要小小地抗议。"],
+    "click-e": ["您这么说，蕾姆会脸红的。", "蕾姆的脸有点烫。"],
+    "pat-a": ["做得真好，给您鼓掌。", "蕾姆为您高兴。"],
+    "pat-b": ["蕾姆给您点个赞。", "嗯，蕾姆觉得很棒。"],
+    "small-a": ["蕾姆轻轻哼一段。", "您也知道这支曲子吗？"],
+    "small-b": ["嗯……伸一伸就精神了。", "伸完懒腰，再去倒茶。"],
+    "small-c": ["哈啊……窗边太暖和了。", "蕾姆只眯一小会儿。"],
+    "small-d": ["嗯，花饰戴正了。", "让蕾姆看看头纱。"],
+    "small-e": ["蕾姆向您行个礼。", "裙摆放好啦，请进。"],
+    "small-f": ["让蕾姆把这件事记下来。", "今日的阳光，也写一笔。"],
+    "small-g": ["它把下巴搁在手心了。", "小猫喜欢这样轻轻摸。"],
+    "small-h": ["风够轻吗？", "蕾姆给您扇一会儿。"],
+    turn: ["您在叫蕾姆吗？", "等等，蕾姆回头看看。"],
+    sleep: ["茶……盖着就不会凉。", "嗯……再睡一小会儿。"],
+    "eat-a": ["米饭刚好温温的。", "蕾姆先尝一小口。"],
+    "eat-b": ["唔，舌尖一下就凉了。", "冰淇淋化得真快呢。"],
+    "serve-tea": ["茶有些烫，请慢用。", "把杯柄转过来，好拿些。"],
+    "heart-hands": ["这颗心送给您。", "嗯，刚好是心的形状。"],
+    "blow-bubbles": ["轻一点，它就飞起来了。", "那颗泡泡里有彩虹。"],
+    "magic-flower": ["手心里开了一朵。", "这朵花，蕾姆想送给您。"],
+    "desktop-bfe7d751222e": ["请收下这束花。", "蕾姆挑了今早开的花。"],
+    "desktop-07fdcb83af42": ["许个愿吧，蕾姆等您。", "今天第一块蛋糕给您。"],
+    "desktop-02c597c63f23": ["让蕾姆把这里抚平。", "裙摆理好了，久等啦。"],
+    "desktop-e1209f84a5fe": ["头纱的边角翘起来了。", "这边别好，就不会滑了。"]
+  }
+};
 const WHITE_DRAGON_LINES = {
-  idle: ["你来得正好，我刚调完一圈。", "再调一点，应该就对上了。"],
-  tap: ["接住了。可以，先试一版。", "嗯，这回对上了。"],
-  jump: ["差一点就没接住。"],
-  pat: ["等一下，别碰到角。", "……现在可以。"],
-  drag: ["慢点，角会碰到。"]
+  greet: ["你来得正好，我刚调完一圈。", "来看看，星轨快对上了。", "有个点子，陪我试试看？"],
+  idle: ["再调一点，应该就对上了。", "这颗有点偏，记一下。", "先把尾巴收好。", "今晚第一颗星会在哪儿？", "翅尖刚才动了一下。"],
+  jump: ["差一点就没接住。", "刻度刚才跳了一格！", "翼尖差点扫过去。"],
+  pat: ["嗯，现在可以。", "轻一点，角尖怕磕。", "这次没碰到角。"],
+  drop: ["脚踩实了，翼可以收了。", "好了，刻度还在。", "尾巴也落地了。"],
+  actions: {
+    walk: ["我去那边对一下位置。", "翼尖收拢了，可以走。"],
+    drag: ["慢点，角会碰到。", "先等我把翼收起来。", "离地了？尾巴还没收。"],
+    "catch-star": ["接住了，先记下落点。", "看，星点在我手心里。", "嗯，这回对上了。"],
+    "align-stars": ["差半格……这次对上了。", "可以，先试一版。", "第三颗亮了，记下来。"],
+    "stretch-wings": ["给翼尖留一点地方。", "左边好了，再伸右边。", "呼，这回能伸开了。"],
+    "read-star-map": ["这一页标着回程。", "你看，三颗刚好连成线。", "最亮那颗要先圈出来。"],
+    "guard-horns": ["等一下，别碰到角。", "往这边一点，避开角尖。"],
+    surprised: ["咦？它怎么自己亮了！", "我还没碰那个节点！"],
+    shy: ["刚才得意得太明显了？", "唔，别盯着翼尖看。"],
+    proud: ["这一圈可是我调准的。", "看，一个节点都没偏。"],
+    smile: ["嗯，这次配合得很好。", "下回还找你帮我。"],
+    "curious-tilt": ["咦，怎么又偏了半格？", "从这边看，好像不太一样。"],
+    "sleepy-yawn": ["哈啊……还剩最后一格。", "翅膀比我先困了。"],
+    "sip-tea": ["先喝口茶，再看刻度。", "喝完这口就继续。"]
+  }
 };
 const CLAUDE_LINES = {
-  idle: ["刚读到个好地方，要听吗？", "嗯，我读到这里。"],
-  tap: ["等等，我夹张书签。", "这页先留着。"],
-  jump: ["书签差点掉了。"],
-  pat: ["这页先留着。", "我听着呢。"],
-  drag: ["慢一点，书还没合上。"]
+  greet: ["刚读到个好地方，要听吗？", "来，窗边这把椅子给你。", "我给你留了一页。"],
+  idle: ["嗯，我读到这里。", "这一句我想再读一遍。", "这段写得很轻。", "页边还有一点空。", "让我想一想。"],
+  jump: ["书签差点掉了。", "呀，夹着的纸页滑了一下。", "我先按住页角。"],
+  pat: ["嗯，我听着呢。", "故事还有一小段。", "坐近一点也可以。"],
+  drop: ["好了，书还在怀里。", "谢谢，没折到页角。", "让我看看翻到哪了。"],
+  actions: {
+    walk: ["我把书抱稳就过来。", "等我一下，书页还开着。"],
+    drag: ["慢一点，书还没合上。", "等我按住那一页。", "书签还露在外头呢。"],
+    bookmark: ["等等，我夹张书签。", "这页先留着。", "夹在这儿，下次接着读。"],
+    annotate: ["让我在页边补一句。", "这个细节先画个圈。", "这里留白，等下一遍读。"],
+    "floating-pages": ["两张都回到书里了。", "慢慢来，按页码回去。", "还有一张，先别合书。"],
+    "close-book-smile": ["书先合上，听你说。", "读完这一段，心里很暖。"],
+    "soft-smile": ["书先合上，听你说。", "这一段，想留着和你聊。"],
+    "hide-behind-book": ["别急，让我躲一小会儿。", "……你刚才的话，我听见了。"],
+    "adjust-bow": ["页码记下了，理一下领结。", "嗯，领结现在正了。"]
+  }
 };
 var PETS = [
   {
@@ -150,6 +260,7 @@ var PETS = [
     shows: [["window-idle", "窗边小憩"], ["small-d", "提裙行礼"], ["click-d", "挥挥手"], ["small-g", "摇扇纳凉"], ["eat-a", "吃白饭"], ["eat-b", "吃糖葫芦"]],
     anchor: { x: 107 / 218, y: 380 / 384 },
     heightRatio: 0.78,
+    lines: XIAOJING_LINES,
     pools: XIAOJING_POOLS,
     anims: {
       idle: { src: "assets/animations/xiaojing-original/idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: true, speed: 1 },
@@ -164,6 +275,7 @@ var PETS = [
     assetPack: "pet-xiaojing",
     anchor: { x: 0.5, y: 454 / 480 },
     shows: [["eat-a", "吃白饭"], ["eat-b", "吃糖葫芦"], ["flute", "吹笛子"], ["violin", "拉小提琴"], ["pet-cat", "摸猫"], ["maid-dance", "女仆舞"]],
+    lines: XIAOJING_LINES,
     pools: XIAOJING_POOLS,
     anims: {
       "idle": { frames: 10, w: 423, h: 480, fps: 10, loop: true },
@@ -197,6 +309,7 @@ var PETS = [
     assetPack: "pet-rem",
     anchor: { x: 0.5, y: 439 / 480 },
     shows: [["eat-a", "吃白饭"], ["eat-b", "吃冰淇淋"], ["serve-tea", "端茶"], ["heart-hands", "比心"], ["blow-bubbles", "吹泡泡"], ["magic-flower", "变出花"]],
+    lines: REM_LINES,
     pools: {
       idle: ["idle"],
       walk: ["walk"],
@@ -347,17 +460,6 @@ var PAPER = "#FBFDFF";
 var ACCENT = "#5B87C6";
 var BORDER = "#D6E4F2";
 var COLORS = { ink: INK, inkSoft: INK_SOFT, paper: PAPER, accent: ACCENT, border: BORDER, mark: "#EE6B6B" };
-var LINES = {
-  tap: ["\u54C8\u2014\u2014\uFF01", "\u522B\u78B0\uFF01", "\u54FC\uFF01"],
-  tap2: ["\u522B\u3001\u522B\u6233\u4E86\u2026", "\u70E6\u6B7B\u4E86\uFF01", "\u518D\u70B9\u54AC\u4F60\u54E6"],
-  angry: ["\u4F60\u3001\u4F60\u6709\u5B8C\u6CA1\u5B8C\uFF01", "\u771F\u8BA8\u538C\u2026", "\u2026\u2026\u54FC\uFF0C\u968F\u4FBF\u4F60"],
-  drag: ["\u653E\u6211\u4E0B\u6765\uFF01", "\u5582\u2014\u2014\uFF01", "\u4F60\u5E72\u4EC0\u4E48\uFF01"],
-  drop: ["\u54FC\u3002", "\u7B97\u4F60\u8BC6\u76F8\u3002", "\u2026\u2026"],
-  jump: ["\u522B\u95F9\uFF01", "\uFF01"],
-  idle: ["\u2026\u2026\u770B\u4EC0\u4E48\u770B\u3002", "\u6709\u70B9\u65E0\u804A\u3002", "\u5582\uFF0C\u966A\u6211\u73A9\u3002", "\u522B\u4E00\u76F4\u76EF\u7740\u6211\u3002", "\u6C34\u51C9\u4E86\u2026"],
-  away: ["\u54FC\u3002", "\u2026\u2026", "\u522B\u770B\u6211\u3002"],
-  pat: ["\uFF01\uFF1F", "\u2026\u2026\u54FC\uFF0C\u8FD8\u884C\u3002"]
-};
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
@@ -637,6 +739,10 @@ function createPet(store, options) {
     pendingAppearance = null;
     if (loaded) {
       if (retainedShow && displayedId !== choice.id) releaseShow();
+      if (petGroup(displayedId) !== petGroup(choice.id)) {
+        P.greeted = false;
+        P.greetT = 0.7;
+      }
       displayedId = choice.id;
       if (save) store.setAppearance(choice.id);
       P.dragging = false;
@@ -644,6 +750,9 @@ function createPet(store, options) {
       P.vy = 0;
       P.bubble = null;
       P.nextSay = null;
+      P.lastTapAt = -1;
+      P.taps = 0;
+      P.tapResetT = 0;
       P.marks.length = 0;
       P.animName = "";
       lastIdleSlot = null;
@@ -751,8 +860,14 @@ function createPet(store, options) {
     if (!ambient) resetIdleAction();
   }
   function say(text, ttl, ambient = false) {
+    if (ambient && P.bubble && !P.bubble.ambient) return;
+    P.nextSay = null;
     P.bubble = { text, t: 0, ttl, gone: 0, lines: null, fontKey: "", ambient };
     quiet(ambient);
+  }
+  function sayAction(slot, ttl, ambient = false) {
+    const lines = pet().lines.actions[slot];
+    if (lines) say(pick(lines), ttl, ambient);
   }
   function spawnMarks() {
     for (let i = 0; i < 2; i++) {
@@ -900,13 +1015,14 @@ function createPet(store, options) {
     setState("jump");
     quiet();
   }
-  function walkTo(x) {
+  function walkTo(x, ambient = false) {
     if (P.dragging || pet().pools.walk.length === 0) return;
     const target = clampX(x);
     if (Math.abs(target - P.x) < 12) return;
     P.walkTo = target;
     setState("walk");
     quiet();
+    sayAction("walk", 1.8, ambient);
   }
   function stopWalk() {
     P.walkTo = null;
@@ -951,30 +1067,32 @@ function createPet(store, options) {
     if (retainedShow && (retainedShow.id !== id || retainedShow.slot !== slot)) releaseShow();
     retainedShow = def.anims[slot].transient ? request : null;
     setState("special", slot);
+    sayAction(slot, 2.4);
     return true;
   }
   function tap() {
+    if (P.dragging) return;
     const now = P.t;
     const dialogue = pet().lines;
     if (P.lastTapAt >= 0 && now - P.lastTapAt < DOUBLE_TAP) {
       P.lastTapAt = -1;
       jump();
-      say(pick(dialogue?.jump || LINES.jump), 0.9);
+      say(pick(dialogue.jump), 1.4);
       return;
     }
     P.lastTapAt = now;
     P.taps += 1;
     P.tapResetT = TAP_RESET;
-    hiss(!dialogue);
-    const lines = P.taps >= 6 ? LINES.angry : P.taps >= 3 ? LINES.tap2 : LINES.tap;
-    say(dialogue ? pick(dialogue.tap) : P.taps === 1 ? LINES.tap[0] : pick(lines), 1.4);
+    hiss(!!dialogue.classicReactions);
+    const lines = P.taps >= 6 ? dialogue.angry : P.taps >= 3 ? dialogue.tap2 : null;
+    if (lines) say(pick(lines), 1.8);
+    else sayAction(P.animName, 1.8);
   }
   function headpat() {
     if (P.dragging) return;
     setState("happy");
-    const lines = pet().lines?.pat || LINES.pat;
-    say(lines[0], 0.9);
-    P.nextSay = { t: 0.9, text: lines[1], ttl: 1.6 };
+    sayAction(P.animName, 1.25);
+    P.nextSay = { t: 1.25, text: pick(pet().lines.pat), ttl: 1.6 };
     quiet();
   }
   function beginDrag() {
@@ -982,7 +1100,7 @@ function createPet(store, options) {
     P.walkTo = null;
     hiss(false);
     setState("drag");
-    say(pick(pet().lines?.drag || LINES.drag), 1.5);
+    sayAction("drag", 1.8);
   }
   function moveDrag(point) {
     if (!P.dragging) return;
@@ -1014,23 +1132,24 @@ function createPet(store, options) {
   }
   function idleTick() {
     if (P.quietT < 4 || P.dragging || P.state !== "idle") return;
-    const lines = pet().lines?.idle;
-    if (P.mode === "feed" || lines || Math.random() < 0.26) say(pick(lines || LINES.idle), 3, true);
+    const dialogue = pet().lines;
+    if (P.mode === "feed" || !dialogue.classicReactions || Math.random() < 0.26) say(pick(dialogue.idle), 3, true);
   }
   function playIdleAction() {
-    const pools = pet().pools;
+    const { pools, lines } = pet();
     const r = Math.random();
     if (pools.sleeps.length && P.quietT > 50 && r < 0.5) {
       setState("sleep");
-      say("\u2026\u2026", 2.4, true);
+      sayAction("sleep", 2.4, true);
       return;
     }
     if (r < 0.25 && sheetOf(pools.walk[0])) {
-      walkTo(rand(stage.left + stage.w * 0.18, stage.left + stage.w * 0.82));
+      walkTo(rand(stage.left + stage.w * 0.18, stage.left + stage.w * 0.82), true);
       if (P.state === "walk") return;
     }
-    if (r >= 0.25 && r < 0.35 && !pet().lines) {
+    if (r >= 0.25 && r < 0.35 && lines.classicReactions) {
       jump();
+      say(pick(lines.jump), 1.4, true);
       return;
     }
     const slots = [...pools.smalls, ...pools.turns].filter(slot => sheetOf(slot) && !animOf(slot).loop);
@@ -1038,13 +1157,11 @@ function createPet(store, options) {
     if (slot) {
       lastIdleSlot = slot;
       setState("special", slot);
-      if (r < 0.46 && !pet().lines) say(pick(LINES.away), 1.4, true);
+      if (r < 0.6) sayAction(slot, 2, true);
     }
   }
   function greet() {
-    const h = (/* @__PURE__ */ new Date()).getHours();
-    const text = h < 5 ? "\u2026\u2026\u8FD9\u4E48\u665A\u8FD8\u4E0D\u7761\u3002" : h < 11 ? "\u65E9\u4E0A\u597D\u3002" : h < 14 ? "\u5348\u996D\u5403\u4E86\u5417\u3002" : h < 18 ? "\u4E0B\u5348\u597D\u3002" : h < 23 ? "\u665A\u4E0A\u597D\u3002" : "\u8BE5\u7761\u4E86\u3002";
-    say(text, 3.4, true);
+    say(pick(pet().lines.greet), 3, true);
   }
   function update(dt, allowIdleActions = true) {
     const motionDt = dt * MOTION_SPEED;
@@ -1078,6 +1195,7 @@ function createPet(store, options) {
           P.y = gy;
           P.vy = 0;
           setState("land");
+          say(pick(pet().lines.drop), 1.8);
         }
       } else if (P.state === "jump") {
         const t = Math.min(1, P.stateT / JUMP_TIME);
@@ -1107,7 +1225,6 @@ function createPet(store, options) {
       P.nextSay.t -= dt;
       if (P.nextSay.t <= 0) {
         say(P.nextSay.text, P.nextSay.ttl);
-        P.nextSay = null;
       }
     }
     for (let i = P.marks.length - 1; i >= 0; i--) {
