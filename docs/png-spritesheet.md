@@ -2,6 +2,8 @@
 
 小站动作以**角色立绘和动作分镜**为输入。直接生成动作的关键姿势，再切格、对齐脚底、压成透明 PNG。大鲸鱼原画版的新动作用豆包 Seedream 5.5 生成原生透明图。帧数和各帧停留时间随动作配置。
 
+Feed 和详情共用的播放器将所有 PNG 动作和表情调至原速度的 `0.6` 倍，播放时长约为原来的 1.67 倍。各动作原有的 `speed` 和逐帧停顿比例继续生效，循环播放及动作结束后恢复待机都使用同一动画时钟。
+
 ## 准备参考和分镜
 
 - 大鲸鱼原画版用[原画定稿](character-art/deepseek-original.png)，喔鲸鲸 Q 版用[喔鲸鲸定稿](character-art/xiaojing-chibi-reference.png)。花嫁蕾姆用[蕾姆定稿](character-art/rem-bridal-reference.png)。龙娘原画用 [02 号正面原图](character-art/white-dragon-original-reference.png)，Claude 娘分别用 [Q 版定稿](character-art/claude-chibi-reference.png)和 [11 号持书立绘](character-art/claude-original-reference.jpg)。其他形象从[角色与动作手册](character-guide.md)选取对应参考。

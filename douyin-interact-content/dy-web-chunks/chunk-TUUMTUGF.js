@@ -494,8 +494,10 @@ var ASPECT = 760 / 976;
 var PRESET_NAMES = ["深深", "喔鲸鲸", "\u9CB8\u5B9D", "\u6CE1\u6CE1", "\u56E2\u5B50"];
 var MIN_SCALE = 60;
 var MAX_SCALE = 220;
-// 角色动作统一降至 0.6 倍速，互动和提示仍按真实时间计时。
+// 角色动作默认基础速度为 0.6，互动和提示仍按真实时间计时。
 var MOTION_SPEED = 0.6;
+// 图集动作和表情在各自原速度基础上降至 0.6 倍，保留逐帧停顿比例。
+var ANIMATION_PLAYBACK_RATE = 0.6;
 var GRAV = 4800;
 var WALK_BASE = 170;
 var HISS_TIME = 0.64;
@@ -1268,7 +1270,7 @@ function createPet(store, options) {
     P.quietT += dt;
     const anim = animOf(P.animName);
     const animReady = !!(anim && sheetOf(P.animName));
-    if (anim) P.animT += dt * (anim.speed || MOTION_SPEED);
+    if (anim) P.animT += dt * (anim.speed || MOTION_SPEED) * ANIMATION_PLAYBACK_RATE;
     if (animReady && P.action) {
       if (!anim.loop && P.animT >= (anim.duration ?? anim.frames / anim.fps) && P.state !== "idle") {
         if (retainedShow?.slot === P.action) releaseShow();
