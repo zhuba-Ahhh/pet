@@ -59,7 +59,7 @@ const LONG_PRESS = 620;
 const DRAG_SLOP = 22;
 const PANEL_TRANSITION = 0.2;
 const GESTURE_HINT_SECONDS = 4;
-const GESTURE_HINT_KEY = "detail-gesture-hint-seen";
+const GESTURE_HINT_KEY = "detail-gesture-hints-seen";
 const lastShowPage = new Map();
 let gestureHintSeen = false;
 function rect(x, y, w, h) {
@@ -508,17 +508,22 @@ function createScene() {
       drawLoadStatus(ctx, app, ui.loadStatus, label, !failed);
     }
     if (immersive && gestureHint > 0) {
-      const hintLeft = ui.outer.left + GAP;
-      const hintWidth = Math.min(224, ui.eye.left - hintLeft - GAP);
-      const hint = rect(hintLeft, midY(ui.eye) - 22, hintWidth, 44);
+      const left = ui.outer.left + GAP;
+      const right = ui.eye.left - GAP;
+      const available = right - left - GAP;
+      const eyeWidth = Math.min(128, available * 0.36);
+      const gestureWidth = Math.min(224, available - eyeWidth);
+      const y = midY(ui.eye);
       ctx.save();
       ctx.globalAlpha = Math.min(1, gestureHint / 0.25) * 0.9;
-      drawControl(ctx, hint, {radius: 22});
-      ctx.fillStyle = "#324C60";
       ctx.font = "23px " + app.font;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("轻点 · 长按 · 拖动", midX(hint), midY(hint), hintWidth - 24);
+      for (const [label, x, w] of [["轻点 · 长按 · 拖动", left, gestureWidth], ["更多玩法", right - eyeWidth, eyeWidth]]) {
+        drawControl(ctx, rect(x, y - 22, w, 44), {radius: 22});
+        ctx.fillStyle = "#324C60";
+        ctx.fillText(label, x + w / 2, y, w - 24);
+      }
       ctx.restore();
     }
     for (const b of buttons(ui)) renderButton(ctx, b);
