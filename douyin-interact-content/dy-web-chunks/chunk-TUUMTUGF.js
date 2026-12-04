@@ -410,13 +410,13 @@ var PETS = [
       pats: ["smile", "guard-horns"], smalls: ["stretch-wings", "shy", "proud"], turns: [], sleeps: [], eats: []
     },
     anims: {
-      idle: { frames: 18, w: 352, h: 416, columns: 6, fps: 8, loop: true, speed: 1 },
-      "catch-star": { frames: 6, w: 352, h: 416, columns: 3, fps: 8, loop: false, speed: 1 },
-      "align-stars": { frames: 16, w: 352, h: 416, columns: 4, fps: 7, loop: false, speed: 1 },
-      surprised: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 },
-      shy: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 },
-      proud: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 },
-      smile: { frames: 6, w: 352, h: 416, columns: 3, fps: 7, loop: false, speed: 1 }
+      idle: { frames: 18, w: 352, h: 416, columns: 6, fps: 8, loop: true, speed: 1, frameIndices: [0, 1, 2, 3, 3, 3, 3, 2, 1, 0, 4, 5, 6, 7, 6, 6, 5, 4] },
+      "catch-star": { frames: 6, w: 352, h: 416, columns: 2, frameIndices: [0, 1, 1, 1, 1, 0], fps: 8, loop: false, speed: 1 },
+      "align-stars": { frames: 16, w: 352, h: 416, columns: 4, frameIndices: [0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 0], fps: 7, loop: false, speed: 1 },
+      surprised: { frames: 6, w: 352, h: 416, columns: 2, frameIndices: [0, 1, 2, 3, 3, 0], fps: 7, loop: false, speed: 1 },
+      shy: { frames: 6, w: 352, h: 416, columns: 2, frameIndices: [0, 1, 2, 3, 3, 0], fps: 7, loop: false, speed: 1 },
+      proud: { frames: 6, w: 352, h: 416, columns: 2, frameIndices: [0, 1, 2, 3, 3, 0], fps: 7, loop: false, speed: 1 },
+      smile: { frames: 6, w: 352, h: 416, columns: 2, frameIndices: [0, 1, 2, 3, 3, 0], fps: 7, loop: false, speed: 1 }
     }
   },
   {
@@ -1611,13 +1611,14 @@ function createPet(store, options) {
       }
       const columns = anim.columns || anim.frames;
       const trim = anim.trim;
+      const cell = anim.frameIndices?.[idx] ?? idx;
       if (trim) {
         const scaleX = s.w / anim.w;
         const scaleY = s.h / anim.h;
-        ctx.drawImage(sheet, idx % columns * trim.w, Math.floor(idx / columns) * trim.h, trim.w, trim.h,
+        ctx.drawImage(sheet, cell % columns * trim.w, Math.floor(cell / columns) * trim.h, trim.w, trim.h,
           s.left + trim.x * scaleX, s.top + trim.y * scaleY, trim.w * scaleX, trim.h * scaleY);
       } else {
-        ctx.drawImage(sheet, idx % columns * anim.w, Math.floor(idx / columns) * anim.h, anim.w, anim.h, s.left, s.top, s.w, s.h);
+        ctx.drawImage(sheet, cell % columns * anim.w, Math.floor(cell / columns) * anim.h, anim.w, anim.h, s.left, s.top, s.w, s.h);
       }
       drawnFrame = idx;
     } else {

@@ -12,7 +12,7 @@ module.exports = {
   ],
   "white-dragon-original": [
     ["walk", "缓步行走", null, 8, {"w": 396, "h": 540, "columns": 4, "fps": 10.309278350515463, "loop": true, "duration": 0.776, "frameStarts": [0.0, 0.096, 0.192, 0.292, 0.388, 0.484, 0.58, 0.68], "speed": 1, "faceWalk": true}],
-    ["drag", "提起悬空", null, 8, {"w": 396, "h": 540, "columns": 4, "fps": 8.040201005025125, "loop": true, "duration": 0.995, "frameStarts": [0.0, 0.12, 0.24, 0.36, 0.5, 0.63, 0.75, 0.87], "speed": 1}],
+    ["drag", "提起悬空", null, 8, {"w": 396, "h": 540, "columns": 4, "frameIndices": [0, 1, 2, 3, 4, 5, 6, 0], "fps": 8.040201005025125, "loop": true, "duration": 0.995, "frameStarts": [0.0, 0.12, 0.24, 0.36, 0.5, 0.63, 0.75, 0.87], "speed": 1}],
     ["catch-star", "接住星点", null, 6, {"w": 396, "h": 540, "columns": 3, "fps": 4.49438202247191, "loop": false, "duration": 1.335, "frameStarts": [0.0, 0.16, 0.36, 0.6, 0.88, 1.115], "speed": 1}],
     ["guard-horns", "护角", null, 6, {"w": 396, "h": 540, "columns": 3, "fps": 4.705882352941177, "loop": false, "duration": 1.275, "frameStarts": [0.0, 0.16, 0.34, 0.58, 0.85, 1.075], "speed": 1}],
     ["stretch-wings", "舒展双翼", null, 8, {"w": 466, "h": 540, "columns": 4, "fps": 4.678362573099415, "loop": false, "duration": 1.71, "frameStarts": [0.0, 0.16, 0.32, 0.5, 0.72, 1.08, 1.3, 1.47], "speed": 1, "anchor": {"x": 0.5, "y": 0.9611111111111111}}],
@@ -158,10 +158,10 @@ module.exports = {
     ["whale-blow-bubbles", "鲸鱼吐泡泡特效", "玩耍", 8, {"file": "whale-blow-bubbles.png", "w": 160, "h": 182, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}]
   ],
   "xiaojing-dada": [
-    ["listen-water", "偏头听水", null, 6, {"w": 377, "h": 512, "columns": 3, "fps": 4.411764705882352, "loop": false, "duration": 1.36, "frameStarts": [0.0, 0.1, 0.285, 0.565, 1.015, 1.255], "speed": 1}],
-    ["hug-charm", "护住小鲸", null, 6, {"w": 377, "h": 512, "columns": 3, "fps": 4.545454545454545, "loop": false, "duration": 1.32, "frameStarts": [0.0, 0.08, 0.235, 0.515, 1.005, 1.22], "speed": 1}],
-    ["shy-smile", "害羞轻笑", null, 6, {"w": 377, "h": 512, "columns": 3, "fps": 4.615384615384615, "loop": false, "duration": 1.3, "frameStarts": [0.0, 0.08, 0.24, 0.51, 0.99, 1.2], "speed": 1}],
-    ["sleepy-yawn", "掩袖打哈欠", null, 6, {"w": 377, "h": 512, "columns": 3, "fps": 4.195804195804196, "loop": false, "duration": 1.43, "frameStarts": [0.0, 0.1, 0.31, 0.575, 1.035, 1.315], "speed": 1}]
+    ["listen-water", "偏头听水", null, 6, {"w": 377, "h": 512, "columns": 3, "frameIndices": [0, 1, 2, 3, 4, 0], "fps": 4.411764705882352, "loop": false, "duration": 1.36, "frameStarts": [0.0, 0.1, 0.285, 0.565, 1.015, 1.255], "speed": 1}],
+    ["hug-charm", "护住小鲸", null, 6, {"w": 377, "h": 512, "columns": 3, "frameIndices": [0, 1, 2, 3, 4, 0], "fps": 4.545454545454545, "loop": false, "duration": 1.32, "frameStarts": [0.0, 0.08, 0.235, 0.515, 1.005, 1.22], "speed": 1}],
+    ["shy-smile", "害羞轻笑", null, 6, {"w": 377, "h": 512, "columns": 3, "frameIndices": [0, 1, 2, 3, 4, 0], "fps": 4.615384615384615, "loop": false, "duration": 1.3, "frameStarts": [0.0, 0.08, 0.24, 0.51, 0.99, 1.2], "speed": 1}],
+    ["sleepy-yawn", "掩袖打哈欠", null, 6, {"w": 377, "h": 512, "columns": 3, "frameIndices": [0, 1, 2, 3, 4, 0], "fps": 4.195804195804196, "loop": false, "duration": 1.43, "frameStarts": [0.0, 0.1, 0.31, 0.575, 1.035, 1.315], "speed": 1}]
   ],
   "rem": [
     ["inflate-balloon", "吹气球", "玩耍", 8, {"file": "inflate-balloon.png", "w": 144, "h": 192, "columns": 4, "fps": 4.444444444444445, "loop": false, "duration": 1.8, "frameStarts": [0.0, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0, 1.35]}],

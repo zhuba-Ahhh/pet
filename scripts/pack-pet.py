@@ -29,10 +29,6 @@ def main():
     files = sorted(file for file in product.rglob("*") if file.is_file()
                    and file.name != ".DS_Store"
                    and ".douyin-interact-bridge-cli" not in file.relative_to(product).parts)
-    large_pngs = set(sorted(
-        (file for file in files if file.suffix.lower() == ".png"),
-        key=lambda file: file.stat().st_size, reverse=True,
-    )[:20])
     with TemporaryDirectory(dir=output.parent) as temporary:
         work = Path(temporary)
         source, checked, final = (work / name for name in ("source.zip", "checked.zip", "final.zip"))
@@ -44,10 +40,8 @@ def main():
                 if file.suffix.lower() == ".png":
                     original = file.read_bytes()
                     optimized = optimize_from_memory(original, level=2, optimize_alpha=False)
-                    best = min((original, optimized), key=len)
-                    if file in large_pngs:
-                        stronger = optimize_from_memory(best, level=4, optimize_alpha=False)
-                        best = min((original, optimized, stronger), key=lambda data: len(compress(data, 9)))
+                    stronger = optimize_from_memory(min((original, optimized), key=len), level=4, optimize_alpha=False)
+                    best = min((original, optimized, stronger), key=lambda data: len(compress(data, 9)))
                     archive.writestr(path.as_posix(), best)
                     continue
                 archive.write(file, path.as_posix())
