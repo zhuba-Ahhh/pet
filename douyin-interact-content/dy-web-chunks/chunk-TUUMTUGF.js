@@ -279,6 +279,7 @@ const CLAUDE_LINES = {
     "adjust-bow": ["页码记下了，理一下领结。", "嗯，领结现在正了。"]
   }
 };
+const whaleIdleTrim = { x: 5, y: 5, w: 353, h: 630 };
 var PETS = [
   {
     id: "xiaojing-original",
@@ -292,8 +293,8 @@ var PETS = [
     lines: XIAOJING_LINES,
     pools: XIAOJING_POOLS,
     anims: {
-      idle: { frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: true, speed: 1 },
-      "window-idle": { file: "idle.png", frames: 24, columns: 6, w: 363, h: 640, fps: 6, loop: false, speed: 1 }
+      idle: { frames: 24, columns: 6, w: 363, h: 640, trim: whaleIdleTrim, fps: 6, loop: true, speed: 1 },
+      "window-idle": { file: "idle.png", frames: 24, columns: 6, w: 363, h: 640, trim: whaleIdleTrim, fps: 6, loop: false, speed: 1 }
     }
   },
   {
@@ -307,8 +308,8 @@ var PETS = [
     lines: XIAOJING_LINES,
     pools: XIAOJING_POOLS,
     anims: {
-      "idle": { src: "assets/animations/xiaojing/idle.png", frames: 8, columns: 4, w: 320, h: 364, fps: 8, loop: true,
-        duration: 1, frameStarts: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875] },
+      "idle": { src: "assets/animations/xiaojing/idle.png", frames: 8, columns: 4, w: 563, h: 640, fps: 8, loop: true,
+        trim: { x: 52, y: 42, w: 458, h: 565 }, duration: 1, frameStarts: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875] },
       "walk": { frames: 8, w: 423, h: 480, fps: 12, loop: true },
       "drag": { frames: 6, w: 423, h: 480, fps: 10, loop: true },
       "click-a": { frames: 8, w: 423, h: 480, fps: 10, loop: false },
@@ -511,6 +512,8 @@ var BUBBLE_OUT = 0.16;
 var TAP_RESET = 4;
 var DOUBLE_TAP = 0.3;
 const IDLE_ACTION_DELAY = 5;
+const ACTION_WARMUP_DELAY = 1.7;
+const ACTION_WARMUP_INTERVAL = 0.16;
 var INK = "#2E4763";
 var INK_SOFT = "#6E87A3";
 var PAPER = "#FBFDFF";
@@ -719,6 +722,7 @@ function createPet(store, options) {
   let lastSound = 0;
   let ac = null;
   let lastIdleSlot = null;
+  let actionWarmup = null;
   let voiceClipsByAppearance = null;
   let voiceEnabled = false;
   let voiceAudio = null;
@@ -774,18 +778,23 @@ function createPet(store, options) {
   }
   function loadCharacter(charId) {
     const pools = petDef(charId).pools;
-    [].concat(pools.idle, pools.walk, pools.drag, pools.clicks, pools.pats).forEach(function(slot) {
+    const immediate = new Set([...pools.idle, ...pools.walk, ...pools.drag, ...pools.clicks, ...pools.pats]);
+    for (const slot of immediate) {
       loadSlot(charId, slot);
-    });
-    const rest = [].concat(pools.smalls, pools.turns, pools.eats, pools.sleeps);
-    let i = 0;
-    function next() {
-      if (i >= rest.length || displayedId !== charId || P.mode !== "detail") return;
-      loadSlot(charId, rest[i]);
-      i += 1;
-      (0, __douyinInteractBridgeWin.setTimeout)(next, 140);
     }
-    if (rest.length) (0, __douyinInteractBridgeWin.setTimeout)(next, 400);
+    if (actionWarmup?.id === charId) return;
+    const slots = [...new Set([...pools.smalls, ...pools.turns, ...pools.eats, ...pools.sleeps])]
+      .filter(slot => !immediate.has(slot) && !sheets[charId]?.[slot]);
+    actionWarmup = slots.length ? { id: charId, slots, delay: ACTION_WARMUP_DELAY } : null;
+  }
+  function warmIdleActions(dt) {
+    const warmup = actionWarmup;
+    if (!warmup || warmup.id !== displayedId) return;
+    warmup.delay -= dt;
+    if (warmup.delay > 0) return;
+    loadSlot(warmup.id, warmup.slots.shift());
+    if (!warmup.slots.length) actionWarmup = null;
+    else warmup.delay = ACTION_WARMUP_INTERVAL;
   }
   async function showAppearance(id, save = false) {
     const choice = petDef(id);
@@ -882,6 +891,7 @@ function createPet(store, options) {
     applyScale();
     if (P.mode !== previousMode) {
       resetIdleAction();
+      actionWarmup = null;
       if (P.mode === "feed") {
         releaseShow();
         P.walkTo = null;
@@ -1351,6 +1361,7 @@ function createPet(store, options) {
         P.walkTo !== null || pendingAppearance || failedAppearance || showRequest) {
       resetIdleAction();
     } else {
+      warmIdleActions(dt);
       P.idleActionT += dt;
       if (P.idleActionT >= IDLE_ACTION_DELAY) {
         resetIdleAction();
@@ -1599,7 +1610,15 @@ function createPet(store, options) {
         idx = next === -1 ? anim.frames - 1 : Math.max(0, next - 1);
       }
       const columns = anim.columns || anim.frames;
-      ctx.drawImage(sheet, idx % columns * anim.w, Math.floor(idx / columns) * anim.h, anim.w, anim.h, s.left, s.top, s.w, s.h);
+      const trim = anim.trim;
+      if (trim) {
+        const scaleX = s.w / anim.w;
+        const scaleY = s.h / anim.h;
+        ctx.drawImage(sheet, idx % columns * trim.w, Math.floor(idx / columns) * trim.h, trim.w, trim.h,
+          s.left + trim.x * scaleX, s.top + trim.y * scaleY, trim.w * scaleX, trim.h * scaleY);
+      } else {
+        ctx.drawImage(sheet, idx % columns * anim.w, Math.floor(idx / columns) * anim.h, anim.w, anim.h, s.left, s.top, s.w, s.h);
+      }
       drawnFrame = idx;
     } else {
       drawFallback(ctx, s.left, s.top, s.w, s.h);

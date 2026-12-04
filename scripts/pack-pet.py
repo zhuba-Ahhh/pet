@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
+from zlib import compress
 
 
 def main():
@@ -25,20 +26,29 @@ def main():
         parser.error("缺少 pyoxipng，请用 uv run --script scripts/pack-pet.py <输出 ZIP> 打包")
 
     output.parent.mkdir(parents=True, exist_ok=True)
+    files = sorted(file for file in product.rglob("*") if file.is_file()
+                   and file.name != ".DS_Store"
+                   and ".douyin-interact-bridge-cli" not in file.relative_to(product).parts)
+    large_pngs = set(sorted(
+        (file for file in files if file.suffix.lower() == ".png"),
+        key=lambda file: file.stat().st_size, reverse=True,
+    )[:20])
     with TemporaryDirectory(dir=output.parent) as temporary:
         work = Path(temporary)
         source, checked, final = (work / name for name in ("source.zip", "checked.zip", "final.zip"))
         with ZipFile(source, "w", ZIP_DEFLATED) as archive:
-            for file in sorted(product.rglob("*")):
+            for file in files:
                 path = file.relative_to(product)
-                if not file.is_file() or file.name == ".DS_Store" or ".douyin-interact-bridge-cli" in path.parts:
-                    continue
                 if file.suffix.lower() in {".webm", ".mp4", ".mov", ".m4v"}:
                     raise SystemExit(f"运行包使用 PNG 动作图集，请移出视频资源：{path}")
                 if file.suffix.lower() == ".png":
                     original = file.read_bytes()
                     optimized = optimize_from_memory(original, level=2, optimize_alpha=False)
-                    archive.writestr(path.as_posix(), min((original, optimized), key=len))
+                    best = min((original, optimized), key=len)
+                    if file in large_pngs:
+                        stronger = optimize_from_memory(best, level=4, optimize_alpha=False)
+                        best = min((original, optimized, stronger), key=lambda data: len(compress(data, 9)))
+                    archive.writestr(path.as_posix(), best)
                     continue
                 archive.write(file, path.as_posix())
 
